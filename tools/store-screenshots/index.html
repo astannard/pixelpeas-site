@@ -774,6 +774,93 @@
       .site-bar__home .neon { font-size: 2rem; }
       .tool-title { font-size: 1.9rem; }
     }
+
+    /* ---------- Theme swatches ---------- */
+    .swatch-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .swatch-group__label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 8px;
+    }
+
+    .swatch {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      padding: 0;
+      border: 2px solid var(--pp-border);
+      box-shadow: 3px 3px 0 #000;
+      position: relative;
+    }
+
+    .swatch:hover {
+      border-color: var(--pp-lime);
+    }
+
+    .swatch[aria-checked="true"] {
+      border-color: var(--pp-lime);
+      outline: 2px solid var(--pp-lime);
+      outline-offset: 2px;
+    }
+
+    .swatch__aa {
+      position: absolute;
+      top: 10%;
+      left: 0;
+      right: 0;
+      font-weight: 800;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .swatch--custom,
+    .swatch--custom:hover {
+      background: conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #4eaf42, #06b6d4, #3b82f6, #a855f7, #ef4444);
+    }
+
+    .custom-theme {
+      margin-top: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 10px;
+    }
+
+    .custom-theme.hidden-panel {
+      display: none;
+    }
+
+    .custom-theme__row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .custom-theme__mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .custom-theme__colors {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: auto;
+    }
   </style>
 </head>
 <body>
@@ -851,16 +938,31 @@
           <input type="text" id="slideSubheadlineInput" value="Fast, focused, and built for everyday clarity" />
         </div>
 
-        <div class="slider-grid">
-          <div class="control-group">
-            <div class="control-row"><span>Canvas Theme</span></div>
-            <select id="themeSelect">
-              <option value="peapod">Pea Pod Emerald</option>
-              <option value="obsidian">Midnight Slate</option>
-              <option value="royal">Deep Cobalt Blue</option>
-              <option value="sunset">Cyber Amber</option>
-            </select>
+        <div class="control-group">
+          <div class="control-row">
+            <span>Canvas Theme</span>
+            <span class="control-val" id="themeNameText">Pea Pod</span>
           </div>
+          <div id="themeSwatches" class="swatch-groups" role="radiogroup" aria-label="Canvas theme"></div>
+
+          <div class="custom-theme" id="customThemePanel">
+            <div class="custom-theme__row">
+              <label class="custom-theme__mode"><input type="radio" name="customMode" value="solid" /> Solid</label>
+              <label class="custom-theme__mode"><input type="radio" name="customMode" value="gradient" checked /> Gradient</label>
+              <span class="custom-theme__colors">
+                <input type="color" id="customColorA" value="#4eaf42" aria-label="Custom colour 1" />
+                <input type="color" id="customColorB" value="#0d1117" aria-label="Custom colour 2" />
+              </span>
+            </div>
+            <div class="control-row" id="customAngleRow" style="margin: 8px 0 4px;">
+              <span>Gradient angle</span>
+              <span class="control-val" id="customAngleVal">135°</span>
+            </div>
+            <input type="range" id="customAngle" min="0" max="360" value="135" />
+          </div>
+        </div>
+
+        <div class="slider-grid">
           <div class="control-group">
             <div class="control-row"><span>Device Frame</span></div>
             <select id="bezelSelect">
@@ -1009,7 +1111,8 @@
           img: null
         }
       ],
-      activeSlideIdx: 0
+      activeSlideIdx: 0,
+      theme: 'peapod'
     };
 
     /* =========================================================================
@@ -1147,42 +1250,172 @@
     }
 
     /* =========================================================================
+       CANVAS THEMES
+       Picked from 2026 colour-trend round-ups: soft pastel gradients, eco/earthy
+       palettes, hyper-saturated accents, high-contrast dark mode with neon pops,
+       elevated warm neutrals and Pantone's 2026 colour "Cloud Dancer".
+       Each theme: angle (deg), stops, optional soft "glow" blobs (mesh look),
+       and headline/subheadline colours (white on dark themes by default).
+       ========================================================================= */
+    const THEME_GROUPS = [
+      { label: 'Dark & deep', themes: [
+        { id: 'peapod', name: 'Pea Pod', angle: 135, stops: ['#1f4a1a', '#0f172a', '#0d1117'] },
+        { id: 'obsidian', name: 'Midnight Slate', angle: 135, stops: ['#1e293b', '#0d1117'] },
+        { id: 'oled', name: 'OLED Black', angle: 180, stops: ['#000000', '#000000'], glows: [{ x: 0.5, y: 0.0, r: 0.7, c: 'rgba(59,130,246,0.35)' }] },
+        { id: 'royal', name: 'Deep Cobalt', angle: 135, stops: ['#1d4ed8', '#0f172a'] },
+        { id: 'premium', name: 'Premium Plum', angle: 160, stops: ['#6d28d9', '#1e1033', '#000000'] }
+      ]},
+      { label: 'Vivid gradients', themes: [
+        { id: 'aurora', name: 'Aurora Mesh', angle: 160, stops: ['#0b1026', '#0b1026'], glows: [
+          { x: 0.15, y: 0.1, r: 0.6, c: 'rgba(34,211,238,0.55)' },
+          { x: 0.9, y: 0.35, r: 0.6, c: 'rgba(168,85,247,0.55)' },
+          { x: 0.3, y: 0.9, r: 0.6, c: 'rgba(78,175,66,0.45)' }] },
+        { id: 'electric', name: 'Electric Violet', angle: 135, stops: ['#2563eb', '#7c3aed'] },
+        { id: 'magenta', name: 'Magenta Pop', angle: 135, stops: ['#db2777', '#7c3aed'] },
+        { id: 'sunset', name: 'Sunset Coral', angle: 160, stops: ['#fb7185', '#f97316', '#7c2d12'] },
+        { id: 'amber', name: 'Cyber Amber', angle: 135, stops: ['#b45309', '#1e1b4b'] },
+        { id: 'lime', name: 'Neon Lime', angle: 150, stops: ['#a3e635', '#4eaf42', '#14532d'], text: '#0d1117', sub: '#1a2e05' }
+      ]},
+      { label: 'Soft & pastel', themes: [
+        { id: 'cloud', name: 'Cloud Dancer', angle: 180, stops: ['#f4f2ed', '#e9e6df'], text: '#1f2937', sub: '#57534e' },
+        { id: 'mist', name: 'Pastel Mist', angle: 135, stops: ['#fbcfe8', '#c7d2fe', '#bae6fd'], text: '#1e1b4b', sub: '#4338ca' },
+        { id: 'mint', name: 'Mint Calm', angle: 160, stops: ['#ecfdf5', '#a7f3d0'], text: '#064e3b', sub: '#047857' },
+        { id: 'peach', name: 'Peach Glow', angle: 160, stops: ['#ffedd5', '#fecdd3'], text: '#7c2d12', sub: '#9a3412' }
+      ]},
+      { label: 'Earthy', themes: [
+        { id: 'terracotta', name: 'Terracotta', angle: 160, stops: ['#c2410c', '#7c2d12'] },
+        { id: 'moss', name: 'Moss & Sage', angle: 160, stops: ['#84a98c', '#354f52'] },
+        { id: 'sand', name: 'Sand Stone', angle: 160, stops: ['#ede4d3', '#cbb89d'], text: '#3f2d1e', sub: '#6b5440' },
+        { id: 'ocean', name: 'Ocean Depth', angle: 180, stops: ['#0ea5e9', '#0c4a6e', '#082f49'] }
+      ]}
+    ];
+    const THEMES = Object.fromEntries(THEME_GROUPS.flatMap(g => g.themes).map(t => [t.id, t]));
+
+    const customTheme = { id: 'custom', name: 'Custom', mode: 'gradient', a: '#4eaf42', b: '#0d1117', angle: 135 };
+
+    function hexLuminance(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    }
+
+    function resolveTheme(id) {
+      if (id !== 'custom') return THEMES[id] || THEMES.peapod;
+      const stops = customTheme.mode === 'solid' ? [customTheme.a, customTheme.a] : [customTheme.a, customTheme.b];
+      const lum = (hexLuminance(stops[0]) + hexLuminance(stops[1])) / 2;
+      const light = lum > 0.4;
+      return {
+        id: 'custom', name: 'Custom', angle: customTheme.angle, stops,
+        text: light ? '#111827' : '#ffffff',
+        sub: light ? '#374151' : '#cbd5e1'
+      };
+    }
+
+    function themeColors(t) {
+      return { text: t.text || '#ffffff', sub: t.sub || '#cbd5e1' };
+    }
+
+    // Same angle convention as CSS linear-gradient: 0deg = to top, 90deg = to right.
+    function paintThemeBackground(ctx, t, width, height) {
+      const rad = (t.angle - 90) * Math.PI / 180;
+      const dx = Math.cos(rad), dy = Math.sin(rad);
+      const half = (Math.abs(width * dx) + Math.abs(height * dy)) / 2;
+      const cx = width / 2, cy = height / 2;
+      const grad = ctx.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
+      t.stops.forEach((c, i) => grad.addColorStop(t.stops.length === 1 ? 0 : i / (t.stops.length - 1), c));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+      for (const g of t.glows || []) {
+        const r = g.r * Math.max(width, height);
+        const rg = ctx.createRadialGradient(g.x * width, g.y * height, 0, g.x * width, g.y * height, r);
+        rg.addColorStop(0, g.c);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, width, height);
+      }
+    }
+
+    function themeCss(t) {
+      const layers = (t.glows || []).map(g =>
+        `radial-gradient(circle at ${g.x * 100}% ${g.y * 100}%, ${g.c}, transparent ${Math.round(g.r * 100)}%)`);
+      layers.push(`linear-gradient(${t.angle}deg, ${t.stops.join(', ')})`);
+      return layers.join(', ');
+    }
+
+    function buildThemeSwatches() {
+      const root = document.getElementById('themeSwatches');
+      root.innerHTML = '';
+      const groups = [...THEME_GROUPS, { label: 'Your own', themes: [{ id: 'custom', name: 'Custom colour or gradient' }] }];
+      for (const group of groups) {
+        const wrap = document.createElement('div');
+        const label = document.createElement('div');
+        label.className = 'swatch-group__label';
+        label.textContent = group.label;
+        const row = document.createElement('div');
+        row.className = 'swatch-row';
+        for (const t of group.themes) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch' + (t.id === 'custom' ? ' swatch--custom' : '');
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-label', t.name);
+          b.title = t.name;
+          b.dataset.theme = t.id;
+          if (t.id !== 'custom') {
+            b.style.background = themeCss(t);
+            const aa = document.createElement('span');
+            aa.className = 'swatch__aa';
+            aa.textContent = 'Aa';
+            aa.style.color = themeColors(t).text;
+            b.appendChild(aa);
+          }
+          b.addEventListener('click', () => selectTheme(t.id));
+          row.appendChild(b);
+        }
+        wrap.append(label, row);
+        root.appendChild(wrap);
+      }
+    }
+
+    function selectTheme(id) {
+      state.theme = id;
+      document.querySelectorAll('#themeSwatches .swatch').forEach(b =>
+        b.setAttribute('aria-checked', String(b.dataset.theme === id)));
+      document.getElementById('themeNameText').textContent = id === 'custom' ? 'Custom' : THEMES[id].name;
+      document.getElementById('customThemePanel').classList.toggle('hidden-panel', id !== 'custom');
+      refreshScreenshotUI();
+    }
+
+    // Once the custom swatch is in use, it shows the user's own colours.
+    function updateCustomSwatch() {
+      const b = document.querySelector('#themeSwatches [data-theme="custom"]');
+      b.style.background = themeCss(resolveTheme('custom'));
+    }
+
+    /* =========================================================================
        STORE SCREENSHOTS STUDIO RENDERER
        ========================================================================= */
     function renderScreenshotSlide(canvas, slide, width, height) {
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
-      const theme = document.getElementById('themeSelect').value;
       const bezel = document.getElementById('bezelSelect').value;
-
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      if (theme === 'peapod') {
-        grad.addColorStop(0, '#1f4a1a');
-        grad.addColorStop(0.5, '#0f172a');
-        grad.addColorStop(1, '#0d1117');
-      } else if (theme === 'obsidian') {
-        grad.addColorStop(0, '#1e293b');
-        grad.addColorStop(1, '#0d1117');
-      } else if (theme === 'royal') {
-        grad.addColorStop(0, '#1d4ed8');
-        grad.addColorStop(1, '#0f172a');
-      } else {
-        grad.addColorStop(0, '#b45309');
-        grad.addColorStop(1, '#1e1b4b');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+      const theme = resolveTheme(state.theme);
+      const colors = themeColors(theme);
+      paintThemeBackground(ctx, theme, width, height);
 
       const isLandscape = width > height;
 
       if (isLandscape) {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = colors.text;
         ctx.font = `800 ${Math.round(height * 0.11)}px -apple-system, sans-serif`;
         ctx.textAlign = 'left';
         ctx.fillText(slide.headline || 'App Headline', width * 0.06, height * 0.44, width * 0.56);
 
-        ctx.fillStyle = '#a7f3d0';
+        ctx.fillStyle = colors.sub;
         ctx.font = `500 ${Math.round(height * 0.055)}px -apple-system, sans-serif`;
         ctx.fillText(slide.subheadline || '', width * 0.06, height * 0.58, width * 0.56);
 
@@ -1196,12 +1429,12 @@
       const headSize = Math.round(width * 0.072);
       const subSize = Math.round(width * 0.038);
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = colors.text;
       ctx.font = `800 ${headSize}px -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(slide.headline || '', width / 2, height * 0.11, width * 0.88);
 
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = colors.sub;
       ctx.font = `500 ${subSize}px -apple-system, sans-serif`;
       ctx.fillText(slide.subheadline || '', width / 2, height * 0.16, width * 0.86);
 
@@ -1236,7 +1469,7 @@
           const logoS = frameW * 0.34;
           ctx.drawImage(state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameH * 0.28, logoS, logoS);
         }
-        ctx.fillStyle = '#a3e635';
+        ctx.fillStyle = '#a3e635'; // sits on the dark empty screen, so it stays lime
         ctx.font = `700 ${Math.round(width * 0.04)}px monospace`;
         ctx.fillText('UPLOAD SCREENSHOT ABOVE', width / 2, frameY + frameH * 0.62);
       }
@@ -1379,7 +1612,7 @@
       refreshScreenshotUI();
     });
 
-    ['devicePresetSelect', 'themeSelect', 'bezelSelect'].forEach(id => {
+    ['devicePresetSelect', 'bezelSelect'].forEach(id => {
       document.getElementById(id).addEventListener('change', refreshScreenshotUI);
     });
 
@@ -1411,7 +1644,26 @@
     }
 
     document.getElementById('loadSampleIconBtn').addEventListener('click', initSample);
-    refreshScreenshotUI();
+    document.getElementById('customColorA').addEventListener('input', (e) => { customTheme.a = e.target.value; updateCustomSwatch(); refreshScreenshotUI(); });
+    document.getElementById('customColorB').addEventListener('input', (e) => { customTheme.b = e.target.value; updateCustomSwatch(); refreshScreenshotUI(); });
+    document.getElementById('customAngle').addEventListener('input', (e) => {
+      customTheme.angle = Number(e.target.value);
+      document.getElementById('customAngleVal').textContent = `${customTheme.angle}°`;
+      updateCustomSwatch();
+      refreshScreenshotUI();
+    });
+    document.querySelectorAll('input[name="customMode"]').forEach(r => r.addEventListener('change', (e) => {
+      customTheme.mode = e.target.value;
+      const gradient = customTheme.mode === 'gradient';
+      document.getElementById('customColorB').classList.toggle('hidden', !gradient);
+      document.getElementById('customAngleRow').classList.toggle('hidden', !gradient);
+      document.getElementById('customAngle').classList.toggle('hidden', !gradient);
+      updateCustomSwatch();
+      refreshScreenshotUI();
+    }));
+
+    buildThemeSwatches();
+    selectTheme('peapod');
     initSample();
   </script>
 </body>
