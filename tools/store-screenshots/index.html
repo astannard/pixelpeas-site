@@ -974,6 +974,19 @@
       font-display: swap;
     }
 
+    .size-row {
+      margin: 8px 0 0;
+    }
+
+    .size-row input[type="range"] {
+      flex: 1;
+    }
+
+    .size-row .control-val {
+      min-width: 42px;
+      text-align: right;
+    }
+
     /* ---------- Font picker ---------- */
     .font-row {
       display: grid;
@@ -1066,11 +1079,21 @@
         <div class="control-group">
           <div class="control-row"><span>Marketing Headline</span></div>
           <input type="text" id="slideHeadlineInput" value="Level Up Your Workflow" />
+          <div class="control-row size-row">
+            <span>Size</span>
+            <input type="range" id="headSizeSlider" min="50" max="200" step="5" value="100" aria-label="Headline size" />
+            <span class="control-val" id="headSizeVal">100%</span>
+          </div>
         </div>
 
         <div class="control-group">
           <div class="control-row"><span>Subheadline</span></div>
           <input type="text" id="slideSubheadlineInput" value="Fast, focused, and built for everyday clarity" />
+          <div class="control-row size-row">
+            <span>Size</span>
+            <input type="range" id="subSizeSlider" min="50" max="200" step="5" value="100" aria-label="Subheadline size" />
+            <span class="control-val" id="subSizeVal">100%</span>
+          </div>
         </div>
 
         <div class="control-group">
@@ -1079,22 +1102,6 @@
             <span class="control-val" id="fontNameText">System Sans</span>
           </div>
           <div id="fontPicker" class="swatch-groups" role="radiogroup" aria-label="Headline font"></div>
-          <div class="slider-grid" style="margin-top: 10px;">
-            <div>
-              <div class="control-row">
-                <span>Headline size</span>
-                <span class="control-val" id="headSizeVal">100%</span>
-              </div>
-              <input type="range" id="headSizeSlider" min="50" max="200" step="5" value="100" />
-            </div>
-            <div>
-              <div class="control-row">
-                <span>Subheadline size</span>
-                <span class="control-val" id="subSizeVal">100%</span>
-              </div>
-              <input type="range" id="subSizeSlider" min="50" max="200" step="5" value="100" />
-            </div>
-          </div>
           <label class="checkbox-row">
             <input type="checkbox" id="fontForSubToggle" />
             <span>Use this font for the subheadline too</span>
