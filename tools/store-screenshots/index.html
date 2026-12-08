@@ -1079,6 +1079,22 @@
             <span class="control-val" id="fontNameText">System Sans</span>
           </div>
           <div id="fontPicker" class="swatch-groups" role="radiogroup" aria-label="Headline font"></div>
+          <div class="slider-grid" style="margin-top: 10px;">
+            <div>
+              <div class="control-row">
+                <span>Headline size</span>
+                <span class="control-val" id="headSizeVal">100%</span>
+              </div>
+              <input type="range" id="headSizeSlider" min="50" max="200" step="5" value="100" />
+            </div>
+            <div>
+              <div class="control-row">
+                <span>Subheadline size</span>
+                <span class="control-val" id="subSizeVal">100%</span>
+              </div>
+              <input type="range" id="subSizeSlider" min="50" max="200" step="5" value="100" />
+            </div>
+          </div>
           <label class="checkbox-row">
             <input type="checkbox" id="fontForSubToggle" />
             <span>Use this font for the subheadline too</span>
@@ -1262,6 +1278,8 @@
       activeSlideIdx: 0,
       theme: 'peapod',
       font: 'system',
+      headSize: 100,
+      subSize: 100,
       fontForSub: false
     };
 
@@ -1634,6 +1652,32 @@
     /* =========================================================================
        STORE SCREENSHOTS STUDIO RENDERER
        ========================================================================= */
+    // Splits text into lines that fit maxWidth (current ctx.font), so big text wraps instead of squashing.
+    function wrapLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (line && ctx.measureText(test).width > maxWidth) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    // Draws wrapped text with its first baseline at y; returns the y of the last baseline.
+    function drawWrapped(ctx, text, x, y, maxWidth, px) {
+      const lines = wrapLines(ctx, text, maxWidth);
+      const lh = px * 1.15;
+      lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh, maxWidth));
+      return y + Math.max(0, lines.length - 1) * lh;
+    }
+
     function renderScreenshotSlide(canvas, slide, width, height) {
       canvas.width = width;
       canvas.height = height;
@@ -1649,15 +1693,38 @@
 
       const isLandscape = width > height;
 
+      const headScale = state.headSize / 100;
+      const subScale = state.subSize / 100;
+
       if (isLandscape) {
-        ctx.fillStyle = colors.text;
-        ctx.font = canvasFont(headFont, headWeight, height * 0.11);
+        // Stack headline + subheadline and centre the block vertically.
+        const maxW = width * 0.56;
+        const headText = slide.headline || 'App Headline';
+        ctx.textBaseline = 'alphabetic';
         ctx.textAlign = 'left';
-        ctx.fillText(slide.headline || 'App Headline', width * 0.06, height * 0.44, width * 0.56);
+        // The banner is short, so shrink both sizes together until the text block fits.
+        let fit = 1, hPx, sPx, gap, blockH;
+        for (let i = 0; i < 12; i++) {
+          hPx = height * 0.11 * headScale * fit;
+          sPx = height * 0.065 * subScale * fit;
+          gap = sPx * 0.9;
+          ctx.font = canvasFont(headFont, headWeight, hPx);
+          const hLines = wrapLines(ctx, headText, maxW).length;
+          ctx.font = canvasFont(subFont, subWeight, sPx);
+          const sLines = slide.subheadline ? wrapLines(ctx, slide.subheadline, maxW).length : 0;
+          blockH = hLines * hPx * 1.15 + (sLines ? gap + sLines * sPx * 1.15 : 0);
+          if (blockH <= height * 0.84) break;
+          fit *= 0.9;
+        }
+        const top = (height - blockH) / 2;
+
+        ctx.fillStyle = colors.text;
+        ctx.font = canvasFont(headFont, headWeight, hPx);
+        const lastHead = drawWrapped(ctx, headText, width * 0.06, top + hPx * 0.9, maxW, hPx);
 
         ctx.fillStyle = colors.sub;
-        ctx.font = canvasFont(subFont, subWeight, height * 0.055);
-        ctx.fillText(slide.subheadline || '', width * 0.06, height * 0.58, width * 0.56);
+        ctx.font = canvasFont(subFont, subWeight, sPx);
+        drawWrapped(ctx, slide.subheadline, width * 0.06, lastHead + hPx * 0.25 + gap + sPx * 0.9, maxW, sPx);
 
         if (state.sourceImg) {
           const iconSize = height * 0.46;
@@ -1666,22 +1733,22 @@
         return;
       }
 
-      const headSize = Math.round(width * 0.072);
-      const subSize = Math.round(width * 0.038);
-
+      const headSize = width * 0.072 * headScale;
+      const subSize = width * 0.042 * subScale;
+      // Text stacks from the top; the device frame starts below it and keeps its bottom edge.
+      ctx.textAlign = 'center';
       ctx.fillStyle = colors.text;
       ctx.font = canvasFont(headFont, headWeight, headSize);
-      ctx.textAlign = 'center';
-      ctx.fillText(slide.headline || '', width / 2, height * 0.11, width * 0.88);
+      const lastHead = drawWrapped(ctx, slide.headline, width / 2, height * 0.05 + headSize, width * 0.88, headSize);
 
       ctx.fillStyle = colors.sub;
       ctx.font = canvasFont(subFont, subWeight, subSize);
-      ctx.fillText(slide.subheadline || '', width / 2, height * 0.16, width * 0.86);
+      const subY = drawWrapped(ctx, slide.subheadline, width / 2, lastHead + subSize * 1.5, width * 0.86, subSize);
 
       const frameW = width * 0.78;
-      const frameH = height * 0.74;
+      const frameY = Math.max(height * 0.2, subY + height * 0.035);
+      const frameH = height * 0.95 - frameY;
       const frameX = (width - frameW) / 2;
-      const frameY = height * 0.21;
       const radius = width * 0.06;
 
       ctx.save();
@@ -1906,6 +1973,14 @@
     document.getElementById('fontForSubToggle').addEventListener('change', (e) => {
       state.fontForSub = e.target.checked;
       refreshScreenshotUI();
+    });
+
+    [['headSizeSlider', 'headSizeVal', 'headSize'], ['subSizeSlider', 'subSizeVal', 'subSize']].forEach(([sliderId, valId, key]) => {
+      document.getElementById(sliderId).addEventListener('input', (e) => {
+        state[key] = Number(e.target.value);
+        document.getElementById(valId).textContent = `${state[key]}%`;
+        refreshScreenshotUI();
+      });
     });
 
     buildFontPicker();
