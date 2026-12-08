@@ -926,7 +926,7 @@
           Website only: Download Favicons (.ZIP)
         </button>
         <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
-          favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, icon-192/512.png, manifest.webmanifest + head-tags.html (the snippet above)
+          favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, PWA icons (192/512 + maskable), manifest.webmanifest + head-tags.html (the snippet above)
         </div>
       </div>
     </div>
@@ -1094,6 +1094,7 @@
 
 <!-- Android Chrome, PWA Manifest & Windows Tiles -->
 <link rel="manifest" href="${prefix}manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="${prefix}icon-192.png">
 <meta name="application-name" content="${title}">
 <meta name="theme-color" content="${themeHex}">
 <meta name="msapplication-TileColor" content="${themeHex}">
@@ -1550,6 +1551,7 @@
       files.push({ path: `${web}apple-touch-icon.png`, data: await renderSizedPng(180, true) });
       files.push({ path: `${web}icon-192.png`, data: await renderSizedPng(192, true) });
       files.push({ path: `${web}icon-512.png`, data: await renderSizedPng(512, true) });
+      files.push({ path: `${web}icon-maskable-192.png`, data: await renderSizedPng(192, true, 0.8) });
       files.push({ path: `${web}icon-maskable-512.png`, data: await renderSizedPng(512, true, 0.8) });
       files.push({ path: `${web}head-tags.html`, data: encoder.encode(generateWebHtmlSnippet() + '\n') });
 
@@ -1559,6 +1561,7 @@
         icons: [
           { src: `${prefix}icon-192.png`, type: 'image/png', sizes: '192x192' },
           { src: `${prefix}icon-512.png`, type: 'image/png', sizes: '512x512' },
+          { src: `${prefix}icon-maskable-192.png`, type: 'image/png', sizes: '192x192', purpose: 'maskable' },
           { src: `${prefix}icon-maskable-512.png`, type: 'image/png', sizes: '512x512', purpose: 'maskable' }
         ],
         theme_color: state.bgColor,
