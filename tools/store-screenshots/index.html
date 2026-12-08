@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Store & Google Play Screenshot Framer · PixelPeas</title>
+  <meta name="description" content="Free, in-browser tool that frames raw app screenshots into App Store and Google Play marketing images at the right sizes. Nothing is uploaded." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #0f1623;
+      --bg-card: #131c2e;
+      --bg-input: #0b101b;
+      --border: #1e2d44;
+      --border-accent: #10b981;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --lime: #a3e635;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image: radial-gradient(rgba(16, 185, 129, 0.15) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      background: rgba(15, 22, 35, 0.92);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.08em;
+      color: var(--emerald-bright);
+      text-shadow: 2px 2px 0px #064e3b;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .back-link {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .back-link:hover {
+      color: var(--emerald-bright);
+    }
+
+    .dropzone:focus-visible, button:focus-visible {
+      outline: 2px solid var(--emerald-bright);
+      outline-offset: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--emerald-bright);
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    button:hover {
+      border-color: var(--emerald);
+      background: #182338;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #041e15;
+      border: 2px solid var(--emerald-bright);
+      font-weight: 800;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 0 #065f46;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-bright);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+    }
+
+    .btn-copy {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald-bright);
+      font-family: var(--mono);
+    }
+
+    .btn-copy.copied {
+      background: var(--emerald);
+      color: #041e15;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+      border-color: var(--emerald);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Grid Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .panel-accent {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--emerald-bright);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #2b4263;
+      background: var(--bg-input);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    /* Interactive Master Canvas Box */
+    .canvas-stage {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      max-width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      border: 2px solid #2b4263;
+      cursor: grab;
+      touch-action: none;
+      background-image: linear-gradient(45deg, #162032 25%, transparent 25%),
+        linear-gradient(-45deg, #162032 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #162032 75%),
+        linear-gradient(-45deg, transparent 75%, #162032 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .canvas-wrapper:active {
+      cursor: grabbing;
+    }
+
+    #masterCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .safe-zone-ring {
+      position: absolute;
+      inset: 4%;
+      border: 2px dashed rgba(255, 255, 255, 0.75);
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.25);
+    }
+
+    .dim-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--emerald-bright);
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      height: 6px;
+      background: #1e2d44;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-family: var(--sans);
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    input[type="color"] {
+      width: 36px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .slider-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Validator Box */
+    .validator-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .val-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(30, 45, 68, 0.6);
+      gap: 8px;
+    }
+
+    .val-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .status-pass {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Preview Cards */
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preview-label {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    /* iOS Mockup */
+    .ios-wallpaper {
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 16px;
+      transition: background 0.2s;
+    }
+
+    .ios-wallpaper.dark {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #064e3b);
+    }
+
+    .ios-wallpaper.light {
+      background: linear-gradient(135deg, #bae6fd, #ddd6fe, #bbf7d0);
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .app-tile span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      color: #fff;
+    }
+
+    .ios-wallpaper.light .app-tile span {
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    .squircle {
+      width: 68px;
+      height: 68px;
+      border-radius: 22.5%;
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .squircle-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 22.5%;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Android Masks */
+    .android-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .android-icon-box {
+      width: 76px;
+      height: 76px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: border-radius 0.2s ease;
+    }
+
+    .mask-circle { border-radius: 50%; }
+    .mask-squircle { border-radius: 26%; }
+    .mask-rounded { border-radius: 14px; }
+    .mask-teardrop { border-radius: 50% 50% 10% 50%; }
+
+    .mask-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mask-btns button.active {
+      background: var(--emerald);
+      color: #041e15;
+      border-color: var(--emerald-bright);
+    }
+
+    /* Browser Tab Mockup */
+    .browser-bar {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .traffic-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .traffic-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .browser-tab {
+      background: #162033;
+      border: 1px solid #263652;
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      color: var(--text-main);
+      min-width: 0;
+    }
+
+    .browser-tab img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .browser-tab span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* HTML Snippet Code Box */
+    .code-snippet-box {
+      background: #070a12;
+      border: 1px solid #1e2d44;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #a7f3d0;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Screenshots Studio */
+    .slide-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .slide-pill {
+      padding: 6px 11px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .slide-pill.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald-bright);
+    }
+
+    .screenshot-preview-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+    }
+
+    #screenshotPreviewCanvas {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--emerald);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    .tool-crosslink {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: -6px 0 18px;
+    }
+
+    .tool-crosslink a {
+      color: var(--emerald-bright);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="/">&larr; All PixelPeas tools</a>
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <!-- PixelPeas Pixel-Art Pea Pod SVG -->
+        <svg width="42" height="42" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="11" y="2" width="2" height="1" fill="#059669"/>
+          <rect x="9" y="3" width="3" height="1" fill="#10b981"/>
+          <rect x="7" y="4" width="5" height="1" fill="#10b981"/>
+          <rect x="5" y="5" width="7" height="1" fill="#10b981"/>
+          <rect x="4" y="6" width="8" height="1" fill="#059669"/>
+          <rect x="3" y="7" width="8" height="1" fill="#059669"/>
+          <rect x="2" y="8" width="8" height="2" fill="#047857"/>
+          <rect x="2" y="10" width="7" height="1" fill="#047857"/>
+          <rect x="2" y="11" width="5" height="1" fill="#065f46"/>
+          <rect x="3" y="12" width="3" height="1" fill="#065f46"/>
+          <!-- Three Glowing Lime Peas -->
+          <rect x="9" y="5" width="2" height="2" fill="#a3e635"/>
+          <rect x="9" y="5" width="1" height="1" fill="#ecfccb"/>
+          <rect x="6" y="7" width="2" height="2" fill="#a3e635"/>
+          <rect x="6" y="7" width="1" height="1" fill="#ecfccb"/>
+          <rect x="3" y="9" width="2" height="2" fill="#a3e635"/>
+          <rect x="3" y="9" width="1" height="1" fill="#ecfccb"/>
+        </svg>
+        <div>
+          <div class="brand-title">PIXEL PEAS</div>
+          <div class="brand-sub">Store Screenshot Framer • pixelpeas.com</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-pill">Runs in your browser • Nothing uploaded</span>
+        <button id="loadSampleIconBtn" class="btn-sm">Use Sample Icon</button>
+      </div>
+    </header>
+
+    <p class="tool-crosslink">Need the app icons as well? Try the <a href="/tools/app-icons/">App Icon &amp; Favicon Generator</a>.</p>
+
+    <div id="tab-screenshots" class="grid-2">
+      <!-- Left Column: Screenshot Controls -->
+      <div class="panel panel-accent">
+        <div class="section-title">1. Store Screenshot Framing</div>
+        <div class="section-sub">Batch-frame raw app screenshots into App Store &amp; Google Play promotional cards.</div>
+
+        <div class="dropzone" id="screenDropzone" tabindex="0" role="button" aria-label="Choose app screenshots">
+          <div style="font-weight: 700; color: var(--emerald-bright); margin-bottom: 3px;">Upload App Screenshots (1 or more)</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted);">Click or drop several PNG/JPG screenshots to batch-generate slides</div>
+          <input type="file" id="screenFileInput" accept="image/*" multiple class="hidden" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <span>App icon (optional): shown on the Feature Graphic and on empty slides</span>
+            <button id="chooseIconBtn" class="btn-sm">Choose icon</button>
+          </div>
+          <div style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--mono);" id="iconNameText">Using: sample icon</div>
+          <input type="file" id="iconFileInput" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <span>Active Slide</span>
+            <button id="addSlideBtn" class="btn-sm">+ Add Blank Slide</button>
+          </div>
+          <div class="slide-pills" id="slidePillsContainer"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row"><span>Target Store Device Preset</span></div>
+          <select id="devicePresetSelect">
+            <option value="1320x2868">iPhone 6.9" Display (1320 × 2868 px)</option>
+            <option value="1290x2796">iPhone 6.7" Display (1290 × 2796 px)</option>
+            <option value="2064x2752">iPad Pro 13" Display (2064 × 2752 px)</option>
+            <option value="1080x1920">Google Play Phone 9:16 (1080 × 1920 px)</option>
+            <option value="1024x500">Google Play Feature Graphic (1024 × 500 px)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row"><span>Marketing Headline</span></div>
+          <input type="text" id="slideHeadlineInput" value="Level Up Your Workflow" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-row"><span>Subheadline</span></div>
+          <input type="text" id="slideSubheadlineInput" value="Fast, focused, and built for everyday clarity" />
+        </div>
+
+        <div class="slider-grid">
+          <div class="control-group">
+            <div class="control-row"><span>Canvas Theme</span></div>
+            <select id="themeSelect">
+              <option value="peapod">Pea Pod Emerald</option>
+              <option value="obsidian">Midnight Slate</option>
+              <option value="royal">Deep Cobalt Blue</option>
+              <option value="sunset">Cyber Amber</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-row"><span>Device Frame</span></div>
+            <select id="bezelSelect">
+              <option value="midnight">Midnight Bezel</option>
+              <option value="silver">Silver Bezel</option>
+              <option value="frameless">Frameless Shadow</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Screenshot Preview & Batch Export -->
+      <div class="panel">
+        <div class="section-title">2. Live Store Canvas Preview</div>
+        <div class="section-sub" id="screenDimLabel">Output Export Size: 1320 × 2868 px</div>
+
+        <div class="screenshot-preview-wrap">
+          <canvas id="screenshotPreviewCanvas" width="440" height="956"></canvas>
+        </div>
+
+        <button id="downloadScreensZipBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem; margin-top: 16px;">
+          Download All Store Screenshots (.ZIP)
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <a href="/" style="color: inherit;">PIXELPEAS.COM</a> • YOUR IMAGES NEVER LEAVE YOUR DEVICE
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       MINIMAL CLIENT-SIDE ZIP BUILDER (STORE METHOD - ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.path);
+        const data = file.data;
+        const crc = crc32(data);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x0021, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x0021, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+      const endRecord = new Uint8Array(22);
+      const ev = new DataView(endRecord.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, endRecord], { type: 'application/zip' });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    const state = {
+      sourceImg: null,
+      slides: [
+        {
+          headline: 'Level Up Your Workflow',
+          subheadline: 'Fast, focused, and built for everyday clarity',
+          img: null
+        },
+        {
+          headline: 'Track Every Milestone',
+          subheadline: 'Real-time progress synced across all your devices',
+          img: null
+        }
+      ],
+      activeSlideIdx: 0
+    };
+
+    /* =========================================================================
+       GENERATE BUILT-IN 1024x1024 PIXELPEAS SAMPLE ICON
+       ========================================================================= */
+    function buildSampleIconImage(callback) {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createRadialGradient(320, 280, 60, 512, 512, 760);
+      grad.addColorStop(0, '#065f46');
+      grad.addColorStop(0.55, '#0b192c');
+      grad.addColorStop(1, '#070b14');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.08)';
+      for (let x = 0; x < 1024; x += 64) {
+        for (let y = 0; y < 1024; y += 64) {
+          ctx.fillRect(x + 28, y + 28, 8, 8);
+        }
+      }
+
+      const px = 48;
+      const ox = 128;
+      const oy = 128;
+      const pixels = [
+        [11,2,'#059669'],[12,2,'#059669'],
+        [9,3,'#10b981'],[10,3,'#10b981'],[11,3,'#10b981'],
+        [7,4,'#10b981'],[8,4,'#10b981'],[9,4,'#10b981'],[10,4,'#10b981'],[11,4,'#10b981'],
+        [5,5,'#10b981'],[6,5,'#10b981'],[7,5,'#10b981'],[8,5,'#10b981'],[9,5,'#a3e635'],[10,5,'#a3e635'],[11,5,'#10b981'],
+        [4,6,'#059669'],[5,6,'#059669'],[6,6,'#059669'],[7,6,'#059669'],[8,6,'#059669'],[9,6,'#a3e635'],[10,6,'#a3e635'],[11,6,'#059669'],
+        [3,7,'#059669'],[4,7,'#059669'],[5,7,'#059669'],[6,7,'#a3e635'],[7,7,'#a3e635'],[8,7,'#059669'],[9,7,'#059669'],[10,7,'#059669'],
+        [2,8,'#047857'],[3,8,'#047857'],[4,8,'#047857'],[5,8,'#047857'],[6,8,'#a3e635'],[7,8,'#a3e635'],[8,8,'#047857'],[9,8,'#047857'],
+        [2,9,'#047857'],[3,9,'#a3e635'],[4,9,'#a3e635'],[5,9,'#047857'],[6,9,'#047857'],[7,9,'#047857'],[8,9,'#047857'],[9,9,'#047857'],
+        [2,10,'#047857'],[3,10,'#a3e635'],[4,10,'#a3e635'],[5,10,'#047857'],[6,10,'#047857'],[7,10,'#047857'],[8,10,'#047857'],
+        [2,11,'#065f46'],[3,11,'#065f46'],[4,11,'#065f46'],[5,11,'#065f46'],[6,11,'#065f46'],
+        [3,12,'#065f46'],[4,12,'#065f46'],[5,12,'#065f46'],
+        [9,5,'#ecfccb'],[6,7,'#ecfccb'],[3,9,'#ecfccb']
+      ];
+
+      for (const [gx, gy, color] of pixels) {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + gx * px, oy + gy * px, px, px);
+      }
+
+      const img = new Image();
+      img.onload = () => callback(img);
+      img.src = c.toDataURL('image/png');
+    }
+
+    /* =========================================================================
+       PNG & EXPORT HELPERS
+       ========================================================================= */
+    function canvasToUint8Array(canvas) {
+      const dataUrl = canvas.toDataURL('image/png');
+      const base64 = dataUrl.split(',')[1];
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        arr[i] = bin.charCodeAt(i);
+      }
+      return arr;
+    }
+
+    function pngChunk(type, data) {
+      const typeBytes = new TextEncoder().encode(type);
+      const out = new Uint8Array(12 + data.length);
+      const v = new DataView(out.buffer);
+      v.setUint32(0, data.length);
+      out.set(typeBytes, 4);
+      out.set(data, 8);
+      v.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+      return out;
+    }
+
+    async function zlibDeflate(bytes) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    // Encodes a canvas as a 24-bit RGB PNG (no alpha channel). Falls back to the browser's
+    // RGBA PNG on very old browsers without CompressionStream.
+    async function canvasToOpaquePng(canvas) {
+      if (typeof CompressionStream === 'undefined') return canvasToUint8Array(canvas);
+      const w = canvas.width;
+      const h = canvas.height;
+      const rgba = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const raw = new Uint8Array((w * 3 + 1) * h);
+      let o = 0;
+      for (let y = 0; y < h; y++) {
+        raw[o++] = 0; // filter: none
+        let i = y * w * 4;
+        for (let x = 0; x < w; x++, i += 4) {
+          raw[o++] = rgba[i];
+          raw[o++] = rgba[i + 1];
+          raw[o++] = rgba[i + 2];
+        }
+      }
+      const ihdr = new Uint8Array(13);
+      const iv = new DataView(ihdr.buffer);
+      iv.setUint32(0, w);
+      iv.setUint32(4, h);
+      ihdr[8] = 8;  // bit depth
+      ihdr[9] = 2;  // colour type: truecolour, no alpha
+      const parts = [
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        pngChunk('IHDR', ihdr),
+        pngChunk('IDAT', await zlibDeflate(raw)),
+        pngChunk('IEND', new Uint8Array(0))
+      ];
+      const total = parts.reduce((n, p) => n + p.length, 0);
+      const png = new Uint8Array(total);
+      let off = 0;
+      for (const p of parts) { png.set(p, off); off += p.length; }
+      return png;
+    }
+
+    async function withBusyButton(btnId, busyLabel, task) {
+      const btn = document.getElementById(btnId);
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = busyLabel;
+      try {
+        await task();
+      } catch (err) {
+        console.error(err);
+        alert('Sorry, the export failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }
+
+    /* =========================================================================
+       STORE SCREENSHOTS STUDIO RENDERER
+       ========================================================================= */
+    function renderScreenshotSlide(canvas, slide, width, height) {
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const theme = document.getElementById('themeSelect').value;
+      const bezel = document.getElementById('bezelSelect').value;
+
+      const grad = ctx.createLinearGradient(0, 0, width, height);
+      if (theme === 'peapod') {
+        grad.addColorStop(0, '#064e3b');
+        grad.addColorStop(0.5, '#0f172a');
+        grad.addColorStop(1, '#090d16');
+      } else if (theme === 'obsidian') {
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(1, '#090d16');
+      } else if (theme === 'royal') {
+        grad.addColorStop(0, '#1d4ed8');
+        grad.addColorStop(1, '#0f172a');
+      } else {
+        grad.addColorStop(0, '#b45309');
+        grad.addColorStop(1, '#1e1b4b');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      const isLandscape = width > height;
+
+      if (isLandscape) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(height * 0.11)}px -apple-system, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(slide.headline || 'App Headline', width * 0.06, height * 0.44, width * 0.56);
+
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = `500 ${Math.round(height * 0.055)}px -apple-system, sans-serif`;
+        ctx.fillText(slide.subheadline || '', width * 0.06, height * 0.58, width * 0.56);
+
+        if (state.sourceImg) {
+          const iconSize = height * 0.46;
+          ctx.drawImage(state.sourceImg, width - iconSize - width * 0.08, (height - iconSize) / 2, iconSize, iconSize);
+        }
+        return;
+      }
+
+      const headSize = Math.round(width * 0.072);
+      const subSize = Math.round(width * 0.038);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${headSize}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(slide.headline || '', width / 2, height * 0.11, width * 0.88);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `500 ${subSize}px -apple-system, sans-serif`;
+      ctx.fillText(slide.subheadline || '', width / 2, height * 0.16, width * 0.86);
+
+      const frameW = width * 0.78;
+      const frameH = height * 0.74;
+      const frameX = (width - frameW) / 2;
+      const frameY = height * 0.21;
+      const radius = width * 0.06;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(frameX, frameY, frameW, frameH, radius);
+      ctx.fillStyle = '#0b101b';
+      ctx.fill();
+
+      if (bezel !== 'frameless') {
+        ctx.lineWidth = Math.max(8, width * 0.016);
+        ctx.strokeStyle = bezel === 'silver' ? '#cbd5e1' : '#1e293b';
+        ctx.stroke();
+      }
+
+      ctx.clip();
+      if (slide.img) {
+        const scale = Math.max(frameW / slide.img.naturalWidth, frameH / slide.img.naturalHeight);
+        const dw = slide.img.naturalWidth * scale;
+        const dh = slide.img.naturalHeight * scale;
+        ctx.drawImage(slide.img, frameX + (frameW - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
+      } else {
+        ctx.fillStyle = '#131c2e';
+        ctx.fillRect(frameX, frameY, frameW, frameH);
+        if (state.sourceImg) {
+          const logoS = frameW * 0.34;
+          ctx.drawImage(state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameH * 0.28, logoS, logoS);
+        }
+        ctx.fillStyle = '#34d399';
+        ctx.font = `700 ${Math.round(width * 0.04)}px monospace`;
+        ctx.fillText('UPLOAD SCREENSHOT ABOVE', width / 2, frameY + frameH * 0.62);
+      }
+      ctx.restore();
+    }
+
+    function getSelectedPresetDims() {
+      const [w, h] = document.getElementById('devicePresetSelect').value.split('x').map(Number);
+      return { w, h };
+    }
+
+    function refreshScreenshotUI() {
+      const container = document.getElementById('slidePillsContainer');
+      container.innerHTML = '';
+      state.slides.forEach((s, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'slide-pill' + (idx === state.activeSlideIdx ? ' active' : '');
+        btn.textContent = `Slide ${idx + 1}`;
+        btn.onclick = () => {
+          state.activeSlideIdx = idx;
+          refreshScreenshotUI();
+        };
+        container.appendChild(btn);
+      });
+
+      const current = state.slides[state.activeSlideIdx];
+      document.getElementById('slideHeadlineInput').value = current.headline;
+      document.getElementById('slideSubheadlineInput').value = current.subheadline;
+
+      const { w, h } = getSelectedPresetDims();
+      document.getElementById('screenDimLabel').textContent = `Output Export Size: ${w} × ${h} px`;
+
+      const previewCanvas = document.getElementById('screenshotPreviewCanvas');
+      const scale = 460 / Math.max(w, h);
+      renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale));
+    }
+
+    async function exportAllScreenshotsZip() {
+      const { w, h } = getSelectedPresetDims();
+      const offscreen = document.createElement('canvas');
+      const files = [];
+
+      for (let idx = 0; idx < state.slides.length; idx++) {
+        renderScreenshotSlide(offscreen, state.slides[idx], w, h);
+        const num = String(idx + 1).padStart(2, '0');
+        files.push({
+          path: `screenshots/${num}_screen_${w}x${h}.png`,
+          data: await canvasToOpaquePng(offscreen)
+        });
+      }
+
+      const zipBlob = createZipBlob(files);
+      triggerDownload(zipBlob, `pixelpeas-screenshots-${w}x${h}.zip`);
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    // A file dropped anywhere else would make the browser navigate away and lose the user's work.
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+
+    function activateOnKey(el, input) {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.click();
+        }
+      });
+    }
+
+    // Screenshots Studio Events
+    const screenDrop = document.getElementById('screenDropzone');
+    const screenInput = document.getElementById('screenFileInput');
+    function loadImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleScreenshotFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      // Load all first so slides keep the order the files were picked in.
+      const imgs = (await Promise.all(files.map(loadImageFile))).filter(Boolean);
+      imgs.forEach((img, idx) => {
+        if (idx === 0 && !state.slides[state.activeSlideIdx].img) {
+          state.slides[state.activeSlideIdx].img = img;
+        } else {
+          state.slides.push({
+            headline: `Feature Highlight #${state.slides.length + 1}`,
+            subheadline: 'Designed for speed and simplicity',
+            img
+          });
+          state.activeSlideIdx = state.slides.length - 1;
+        }
+      });
+      refreshScreenshotUI();
+    }
+
+    screenDrop.addEventListener('click', () => screenInput.click());
+    activateOnKey(screenDrop, screenInput);
+    screenInput.addEventListener('change', (e) => {
+      handleScreenshotFiles(e.target.files);
+      e.target.value = '';
+    });
+    screenDrop.addEventListener('dragover', (e) => { e.preventDefault(); screenDrop.classList.add('dragover'); });
+    screenDrop.addEventListener('dragleave', () => screenDrop.classList.remove('dragover'));
+    screenDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      screenDrop.classList.remove('dragover');
+      handleScreenshotFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('addSlideBtn').addEventListener('click', () => {
+      state.slides.push({
+        headline: `Feature Highlight #${state.slides.length + 1}`,
+        subheadline: 'Built for iOS, Android & Web',
+        img: null
+      });
+      state.activeSlideIdx = state.slides.length - 1;
+      refreshScreenshotUI();
+    });
+
+    document.getElementById('slideHeadlineInput').addEventListener('input', (e) => {
+      state.slides[state.activeSlideIdx].headline = e.target.value;
+      refreshScreenshotUI();
+    });
+
+    document.getElementById('slideSubheadlineInput').addEventListener('input', (e) => {
+      state.slides[state.activeSlideIdx].subheadline = e.target.value;
+      refreshScreenshotUI();
+    });
+
+    ['devicePresetSelect', 'themeSelect', 'bezelSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('change', refreshScreenshotUI);
+    });
+
+    document.getElementById('downloadScreensZipBtn').addEventListener('click', () => withBusyButton('downloadScreensZipBtn', 'Building screenshots…', exportAllScreenshotsZip));
+
+
+    const iconInput = document.getElementById('iconFileInput');
+    document.getElementById('chooseIconBtn').addEventListener('click', () => iconInput.click());
+    iconInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const img = await loadImageFile(file);
+      if (!img) {
+        alert('Sorry, that file could not be read as an image.');
+        return;
+      }
+      state.sourceImg = img;
+      document.getElementById('iconNameText').textContent = 'Using: ' + file.name;
+      refreshScreenshotUI();
+    });
+
+    function initSample() {
+      buildSampleIconImage((img) => {
+        state.sourceImg = img;
+        document.getElementById('iconNameText').textContent = 'Using: sample icon';
+        refreshScreenshotUI();
+      });
+    }
+
+    document.getElementById('loadSampleIconBtn').addEventListener('click', initSample);
+    refreshScreenshotUI();
+    initSample();
+  </script>
+</body>
+</html>
