@@ -1716,6 +1716,37 @@
       return y + Math.max(0, lines.length - 1) * lh;
     }
 
+    // Draws the app icon like it looks on a phone: rounded "squircle-ish" corners
+    // (22.5% radius, as iOS uses), a soft drop shadow and a faint edge highlight.
+    // Only affects how it appears in screenshots; the icon file itself is unchanged.
+    function drawStyledIcon(ctx, img, x, y, size) {
+      const r = size * 0.225;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, size, size, r);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = size * 0.16;
+      ctx.shadowOffsetY = size * 0.06;
+      ctx.fillStyle = '#000';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, size, size, r);
+      ctx.clip();
+      ctx.drawImage(img, x, y, size, size);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x + 0.5, y + 0.5, size - 1, size - 1, r);
+      ctx.lineWidth = Math.max(1, size * 0.008);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function renderScreenshotSlide(canvas, slide, width, height) {
       canvas.width = width;
       canvas.height = height;
@@ -1767,7 +1798,7 @@
 
         if (state.sourceImg) {
           const iconSize = height * 0.46;
-          ctx.drawImage(state.sourceImg, width - iconSize - width * 0.08, (height - iconSize) / 2, iconSize, iconSize);
+          drawStyledIcon(ctx, state.sourceImg, width - iconSize - width * 0.08, (height - iconSize) / 2, iconSize);
         }
         return;
       }
@@ -1813,7 +1844,7 @@
         ctx.fillRect(frameX, frameY, frameW, frameH);
         if (state.sourceImg) {
           const logoS = frameW * 0.34;
-          ctx.drawImage(state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameH * 0.28, logoS, logoS);
+          drawStyledIcon(ctx, state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameH * 0.28, logoS);
         }
         ctx.fillStyle = '#a3e635'; // sits on the dark empty screen, so it stays lime
         ctx.font = `700 ${Math.round(width * 0.04)}px monospace`;
