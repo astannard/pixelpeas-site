@@ -341,3 +341,12 @@ a.tool-card:focus-visible {
     font-size: 2em;
   }
 }
+
+/* Intro blurb sits below the tool grid */
+.intro--after {
+  margin-top: 40px;
+}
+
+.page .section-heading:first-child {
+  margin-top: 0.4em;
+}
