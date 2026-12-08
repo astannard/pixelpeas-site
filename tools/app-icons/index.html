@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Icon & Favicon Generator · PixelPeas</title>
+  <meta name="description" content="Free, in-browser generator for iOS, Android and web app icons, favicons, PWA manifest and HTML head tags. Nothing is uploaded." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <style>
+    /* Colours and fonts come from the shared site stylesheet (/assets/css/site.css). */
+    :root {
+      --bg-deep: var(--pp-bg);
+      --bg-panel: var(--pp-panel);
+      --bg-card: var(--pp-card);
+      --bg-input: var(--pp-input);
+      --border: var(--pp-border);
+      --border-accent: var(--pp-green);
+      --emerald: var(--pp-green);
+      --emerald-bright: var(--pp-lime);
+      --emerald-dim: var(--pp-green-tint);
+      --lime: var(--pp-lime);
+      --text-main: var(--pp-text);
+      --text-muted: var(--pp-muted);
+      --text-dim: var(--pp-dim);
+      --warn: var(--pp-warn);
+      --danger: var(--pp-danger);
+      --mono: var(--pp-font-code);
+      --sans: var(--pp-font-body);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      background: rgba(15, 22, 35, 0.92);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.08em;
+      color: var(--emerald-bright);
+      text-shadow: 2px 2px 0px #1f4a1a;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .dropzone:focus-visible, button:focus-visible {
+      outline: 2px solid var(--emerald-bright);
+      outline-offset: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--emerald-bright);
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    button:hover {
+      border-color: var(--emerald);
+      background: #222a35;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: var(--pp-on-lime);
+      border: 2px solid var(--emerald-bright);
+      font-weight: 800;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 0 var(--pp-green-dark);
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-bright);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--pp-green-dark);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+    }
+
+    .btn-copy {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald-bright);
+      font-family: var(--mono);
+    }
+
+    .btn-copy.copied {
+      background: var(--emerald);
+      color: var(--pp-on-lime);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+      border-color: var(--emerald);
+      box-shadow: 0 0 15px rgba(78, 175, 66, 0.2);
+    }
+
+    /* Grid Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .panel-accent {
+      border-color: rgba(78, 175, 66, 0.45);
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--emerald-bright);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--pp-border);
+      background: var(--bg-input);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--emerald-bright);
+      background: rgba(78, 175, 66, 0.08);
+    }
+
+    /* Interactive Master Canvas Box */
+    .canvas-stage {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      max-width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      border: 2px solid var(--pp-border);
+      cursor: grab;
+      touch-action: none;
+      background-image: linear-gradient(45deg, #1c232c 25%, transparent 25%),
+        linear-gradient(-45deg, #1c232c 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1c232c 75%),
+        linear-gradient(-45deg, transparent 75%, #1c232c 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .canvas-wrapper:active {
+      cursor: grabbing;
+    }
+
+    #masterCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .safe-zone-ring {
+      position: absolute;
+      inset: 4%;
+      border: 2px dashed rgba(255, 255, 255, 0.75);
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.25);
+    }
+
+    .dim-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--emerald-bright);
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      height: 6px;
+      background: #1e2d44;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-family: var(--sans);
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    input[type="color"] {
+      width: 36px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .slider-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Validator Box */
+    .validator-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .val-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(30, 45, 68, 0.6);
+      gap: 8px;
+    }
+
+    .val-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .status-pass {
+      background: rgba(78, 175, 66, 0.16);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(78, 175, 66, 0.4);
+    }
+
+    .status-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Preview Cards */
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preview-label {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    /* iOS Mockup */
+    .ios-wallpaper {
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 16px;
+      transition: background 0.2s;
+    }
+
+    .ios-wallpaper.dark {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #1f4a1a);
+    }
+
+    .ios-wallpaper.light {
+      background: linear-gradient(135deg, #bae6fd, #ddd6fe, #bbf7d0);
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .app-tile span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      color: #fff;
+    }
+
+    .ios-wallpaper.light .app-tile span {
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    .squircle {
+      width: 68px;
+      height: 68px;
+      border-radius: 22.5%;
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .squircle-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 22.5%;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Android Masks */
+    .android-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .android-icon-box {
+      width: 76px;
+      height: 76px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: border-radius 0.2s ease;
+    }
+
+    .mask-circle { border-radius: 50%; }
+    .mask-squircle { border-radius: 26%; }
+    .mask-rounded { border-radius: 14px; }
+    .mask-teardrop { border-radius: 50% 50% 10% 50%; }
+
+    .mask-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mask-btns button.active {
+      background: var(--emerald);
+      color: var(--pp-on-lime);
+      border-color: var(--emerald-bright);
+    }
+
+    /* Browser Tab Mockup */
+    .browser-bar {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .traffic-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .traffic-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .browser-tab {
+      background: #162033;
+      border: 1px solid #263652;
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      color: var(--text-main);
+      min-width: 0;
+    }
+
+    .browser-tab img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .browser-tab span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* HTML Snippet Code Box */
+    .code-snippet-box {
+      background: var(--pp-bg);
+      border: 1px solid #1e2d44;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #d9f99d;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Screenshots Studio */
+    .slide-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .slide-pill {
+      padding: 6px 11px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .slide-pill.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald-bright);
+    }
+
+    .screenshot-preview-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+    }
+
+    #screenshotPreviewCanvas {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--emerald);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    .tool-crosslink {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: -6px 0 18px;
+    }
+
+    .tool-crosslink a {
+      color: var(--emerald-bright);
+    }
+
+    /* ---------- PixelPeas site theme (matches the homepage) ---------- */
+    header, .panel, .preview-card, .validator-box, .canvas-stage, .screenshot-preview-wrap,
+    .dropzone, .browser-bar, .browser-tab, .code-snippet-box, .badge-pill, .status-pill,
+    .dim-tag, input[type="text"], select, button, .btn {
+      border-radius: 0;
+    }
+
+    header {
+      background: var(--pp-panel);
+      border: 2px solid var(--pp-border);
+      box-shadow: var(--pp-shadow);
+    }
+
+    .panel {
+      box-shadow: var(--pp-shadow);
+    }
+
+    .panel-accent {
+      border-color: var(--pp-green);
+    }
+
+    .tool-title {
+      font-family: var(--pp-font-pixel);
+      font-weight: normal;
+      font-size: 2.4rem;
+      line-height: 1;
+      margin: 0 0 4px;
+      color: var(--pp-text);
+    }
+
+    .brand-sub, .badge-pill, footer {
+      font-family: var(--pp-font-body);
+    }
+
+    .section-title, .tab-btn, .preview-label {
+      font-family: var(--pp-font-pixel);
+      font-weight: normal;
+      letter-spacing: 0.04em;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      line-height: 1.1;
+      color: var(--pp-lime);
+    }
+
+    .tab-btn {
+      font-size: 1.3rem;
+    }
+
+    .preview-label {
+      font-size: 1.2rem;
+    }
+
+    .btn-primary {
+      background: var(--pp-lime);
+      color: var(--pp-on-lime);
+      border: none;
+      box-shadow: 4px 4px 0 var(--pp-green);
+      font-family: var(--pp-font-pixel);
+      font-weight: normal;
+      font-size: 1.6rem !important;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-primary:hover {
+      background: #b6f04a;
+    }
+
+    .btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--pp-green);
+    }
+
+    @media (max-width: 600px) {
+      .site-bar__home .neon { font-size: 2rem; }
+      .tool-title { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="site-bar">
+      <a class="site-bar__home" href="/" aria-label="PixelPeas home">
+        <img class="pea-icon" src="/assets/favicon.svg" alt="" width="44" height="44" />
+        <span class="neon">PIXEL PEAS</span>
+      </a>
+      <a class="site-bar__back" href="/">&larr; All tools</a>
+    </nav>
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div>
+          <h1 class="tool-title">App Icon &amp; Favicon Generator</h1>
+          <div class="brand-sub">One image in, every iOS, Android and web icon out.</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-pill">Runs in your browser • Nothing uploaded</span>
+        <button id="loadSampleIconBtn" class="btn-sm">Load Sample Icon</button>
+      </div>
+    </header>
+
+    <p class="tool-crosslink">Need App Store or Google Play screenshots too? Try the <a href="/tools/store-screenshots/">Store Screenshot Framer</a>.</p>
+
+    <div id="tab-icons" class="grid-2">
+      <!-- Left Column: Source Artwork & Validation -->
+      <div class="panel panel-accent">
+        <div class="section-title">1. Source Artwork &amp; Compatibility</div>
+        <div class="section-sub">Upload a PNG, JPG, WebP, or SVG (1024×1024 px recommended). Drag canvas to pan.</div>
+
+        <div class="dropzone" id="iconDropzone" tabindex="0" role="button" aria-label="Choose master icon image">
+          <div style="font-weight: 700; color: var(--emerald-bright); margin-bottom: 3px;">Click or Drop Master Icon File</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted);" id="fileMetaText">Loaded: PixelPeas Sample (1024×1024 px)</div>
+          <input type="file" id="iconFileInput" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="canvas-stage">
+          <span class="dim-tag" id="dimBadge">1024 × 1024 px</span>
+          <div class="canvas-wrapper" id="canvasDragArea" title="Drag to pan icon">
+            <canvas id="masterCanvas" width="512" height="512"></canvas>
+            <div class="safe-zone-ring" id="safeZoneOverlay"></div>
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 8px; font-family: var(--mono);">
+            Tip: Drag image directly above to reposition
+          </div>
+        </div>
+
+        <!-- Zoom, Pan & Background Controls -->
+        <div class="control-group">
+          <div class="control-row">
+            <span>Artwork Scale / Zoom</span>
+            <div>
+              <span class="control-val" id="zoomVal">100% (1.00×)</span>
+              <button id="resetTransformBtn" class="btn-sm" style="margin-left: 6px; padding: 2px 7px;">Reset</button>
+            </div>
+          </div>
+          <input type="range" id="zoomSlider" min="50" max="180" value="100" />
+        </div>
+
+        <div class="slider-grid">
+          <div class="control-group">
+            <div class="control-row">
+              <span>Pan X</span>
+              <span class="control-val" id="panXVal">0%</span>
+            </div>
+            <input type="range" id="panXSlider" min="-50" max="50" value="0" />
+          </div>
+          <div class="control-group">
+            <div class="control-row">
+              <span>Pan Y</span>
+              <span class="control-val" id="panYVal">0%</span>
+            </div>
+            <input type="range" id="panYSlider" min="-50" max="50" value="0" />
+          </div>
+        </div>
+
+        <div class="control-row" style="margin-top: 6px; background: var(--bg-input); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">
+          <div>
+            <div style="font-weight: 600; color: var(--text-main);">iOS Flatten / Adaptive &amp; Theme Color</div>
+            <div style="font-size: 0.72rem; color: var(--text-dim);">Fills transparent areas &amp; sets browser theme-color</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="control-val" id="bgHexText">#0D1117</span>
+            <input type="color" id="bgColorPicker" value="#0d1117" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="safeZoneToggle" checked />
+          <span>Show Android launcher safe zone (keep key artwork inside the circle)</span>
+        </label>
+
+        <!-- Compatibility Validator -->
+        <div class="validator-box">
+          <div style="font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--emerald-bright); margin-bottom: 6px;">
+            COMPATIBILITY VALIDATOR
+          </div>
+          <div class="val-item">
+            <span id="valResText">Resolution: 1024 × 1024 px</span>
+            <span class="status-pill status-pass" id="valResBadge">PASSED</span>
+          </div>
+          <div class="val-item">
+            <span id="valRatioText">Aspect Ratio: 1:1 Square</span>
+            <span class="status-pill status-pass" id="valRatioBadge">PASSED</span>
+          </div>
+          <div class="val-item">
+            <span id="valAlphaText">Transparency: None detected</span>
+            <span class="status-pill status-pass" id="valAlphaBadge">iOS READY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Multi-Platform Previews, HTML Head Snippet & Export -->
+      <div class="panel">
+        <div class="section-title">2. Live Multi-Platform Previews</div>
+        <div class="section-sub">Real-time full-bleed rendering across iOS, Android Adaptive, and Web favicons.</div>
+
+        <!-- iOS Home Screen Preview -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-label">iOS Home Screen &amp; Spotlight</span>
+            <button id="toggleWallpaperBtn" class="btn-sm">Wallpaper: Dark</button>
+          </div>
+          <div class="ios-wallpaper dark" id="iosWallpaperBox">
+            <div class="app-tile">
+              <div class="squircle">
+                <img id="previewIosMain" alt="iOS Home Icon" style="width: 100%; height: 100%; display: block;" />
+              </div>
+              <span>Home (60pt)</span>
+            </div>
+            <div class="app-tile">
+              <div class="squircle-sm">
+                <img id="previewIosSmall" alt="iOS Settings Icon" style="width: 100%; height: 100%; display: block;" />
+              </div>
+              <span>Settings (29pt)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Android Adaptive Launcher Preview -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-label">Android Adaptive Launcher</span>
+            <span class="badge-pill">Adaptive icon mask</span>
+          </div>
+          <div class="android-stage">
+            <div class="android-icon-box mask-circle" id="androidMaskBox">
+              <img id="previewAndroid" alt="Android Adaptive Icon" style="width: 100%; height: 100%; display: block;" />
+            </div>
+            <div class="mask-btns" id="androidMaskControls">
+              <button class="btn-sm active" data-mask="mask-circle">Circle</button>
+              <button class="btn-sm" data-mask="mask-squircle">Squircle</button>
+              <button class="btn-sm" data-mask="mask-rounded">Rounded</button>
+              <button class="btn-sm" data-mask="mask-teardrop">Teardrop</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Web & Bookmarks Preview + Copyable HTML Head Snippet -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-label">Web Bookmarks, Home Screen &amp; HTML Tags</span>
+            <button id="copyHtmlSnippetBtn" class="btn-sm btn-copy">Copy HTML Snippet</button>
+          </div>
+          <div class="browser-bar" style="margin-bottom: 12px;">
+            <div class="traffic-dots">
+              <span style="background: #ef4444;"></span>
+              <span style="background: #f59e0b;"></span>
+              <span style="background: #4eaf42;"></span>
+            </div>
+            <div class="browser-tab">
+              <img id="previewFavicon" alt="Favicon" />
+              <span id="previewTabTitle">My App</span>
+            </div>
+          </div>
+
+          <div class="control-row" style="margin-bottom: 8px; gap: 8px;">
+            <div style="flex: 1;">
+              <label style="font-size: 0.72rem; color: var(--text-dim); display: block; margin-bottom: 3px;">Web App / Bookmark Title</label>
+              <input type="text" id="webAppTitleInput" value="My App" style="padding: 6px 9px; font-size: 0.78rem;" />
+            </div>
+            <div style="flex: 1;">
+              <label style="font-size: 0.72rem; color: var(--text-dim); display: block; margin-bottom: 3px;">Icon Folder Path</label>
+              <input type="text" id="webPathPrefixInput" value="/" placeholder="/ or /icons/" style="padding: 6px 9px; font-size: 0.78rem; font-family: var(--mono);" />
+            </div>
+          </div>
+
+          <pre class="code-snippet-box" id="htmlSnippetCode"></pre>
+        </div>
+
+        <!-- Export Actions -->
+        <button id="downloadIconsZipBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem;">
+          Download Complete Icon Pack (.ZIP)
+        </button>
+        <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
+          Includes iOS AppIcon.appiconset + Contents.json, Android mipmaps + Play 512px, and a web/ folder with favicons + manifest
+        </div>
+        <button id="downloadFaviconsZipBtn" class="btn-copy" style="width: 100%; padding: 11px; margin-top: 12px;">
+          Website only: Download Favicons (.ZIP)
+        </button>
+        <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
+          favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, PWA icons (192/512 + maskable), manifest.webmanifest + head-tags.html (the snippet above)
+        </div>
+      </div>
+    </div>
+
+
+    <footer>
+      <a href="/" style="color: inherit;">PIXELPEAS.COM</a> • YOUR IMAGES NEVER LEAVE YOUR DEVICE
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       MINIMAL CLIENT-SIDE ZIP BUILDER (STORE METHOD - ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.path);
+        const data = file.data;
+        const crc = crc32(data);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x0021, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x0021, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+      const endRecord = new Uint8Array(22);
+      const ev = new DataView(endRecord.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, endRecord], { type: 'application/zip' });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      sourceImg: null,
+      fileName: 'pixelpeas-sample.png',
+      naturalW: 1024,
+      naturalH: 1024,
+      hasAlpha: false,
+      isVector: false,
+      zoom: 1.0,
+      panX: 0,
+      panY: 0,
+      bgColor: '#0d1117',
+      wallpaperDark: true,
+      webAppTitle: 'My App',
+      webPathPrefix: '/'
+    };
+
+    /* =========================================================================
+       HTML SNIPPET GENERATOR & COPY TO CLIPBOARD
+       ========================================================================= */
+    function normalizePrefix(raw) {
+      let p = (raw || '/').trim();
+      if (!p.endsWith('/')) p += '/';
+      return p;
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function generateWebHtmlSnippet() {
+      const prefix = normalizePrefix(state.webPathPrefix);
+      const title = escapeHtmlAttr(state.webAppTitle || 'My App');
+      const themeHex = state.bgColor.toUpperCase();
+
+      return `<!-- Standard Browser Favicons & Bookmarks -->
+<link rel="icon" href="${prefix}favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="${prefix}favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="${prefix}favicon-16x16.png">
+
+<!-- Apple iOS / iPadOS Add to Home Screen & Safari Bookmarks -->
+<link rel="apple-touch-icon" sizes="180x180" href="${prefix}apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="${title}">
+
+<!-- Android Chrome, PWA Manifest & Windows Tiles -->
+<link rel="manifest" href="${prefix}manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="${prefix}icon-192.png">
+<meta name="application-name" content="${title}">
+<meta name="theme-color" content="${themeHex}">
+<meta name="msapplication-TileColor" content="${themeHex}">
+<meta name="msapplication-TileImage" content="${prefix}icon-192.png">`;
+    }
+
+    function updateHtmlSnippetUI() {
+      const codeEl = document.getElementById('htmlSnippetCode');
+      if (codeEl) {
+        codeEl.textContent = generateWebHtmlSnippet();
+      }
+    }
+
+    async function copySnippetToClipboard() {
+      const text = generateWebHtmlSnippet();
+      const btn = document.getElementById('copyHtmlSnippetBtn');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        // Fallback for restricted file:// or older Safari contexts
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1800);
+    }
+
+    /* =========================================================================
+       GENERATE BUILT-IN 1024x1024 PIXELPEAS SAMPLE ICON
+       ========================================================================= */
+    function buildSampleIconImage(callback) {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createRadialGradient(320, 280, 60, 512, 512, 760);
+      grad.addColorStop(0, '#24521f');
+      grad.addColorStop(0.55, '#0b192c');
+      grad.addColorStop(1, '#070b14');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.08)';
+      for (let x = 0; x < 1024; x += 64) {
+        for (let y = 0; y < 1024; y += 64) {
+          ctx.fillRect(x + 28, y + 28, 8, 8);
+        }
+      }
+
+      const px = 48;
+      const ox = 128;
+      const oy = 128;
+      const pixels = [
+        [11,2,'#3d9135'],[12,2,'#3d9135'],
+        [9,3,'#4eaf42'],[10,3,'#4eaf42'],[11,3,'#4eaf42'],
+        [7,4,'#4eaf42'],[8,4,'#4eaf42'],[9,4,'#4eaf42'],[10,4,'#4eaf42'],[11,4,'#4eaf42'],
+        [5,5,'#4eaf42'],[6,5,'#4eaf42'],[7,5,'#4eaf42'],[8,5,'#4eaf42'],[9,5,'#a3e635'],[10,5,'#a3e635'],[11,5,'#4eaf42'],
+        [4,6,'#3d9135'],[5,6,'#3d9135'],[6,6,'#3d9135'],[7,6,'#3d9135'],[8,6,'#3d9135'],[9,6,'#a3e635'],[10,6,'#a3e635'],[11,6,'#3d9135'],
+        [3,7,'#3d9135'],[4,7,'#3d9135'],[5,7,'#3d9135'],[6,7,'#a3e635'],[7,7,'#a3e635'],[8,7,'#3d9135'],[9,7,'#3d9135'],[10,7,'#3d9135'],
+        [2,8,'#2f6b28'],[3,8,'#2f6b28'],[4,8,'#2f6b28'],[5,8,'#2f6b28'],[6,8,'#a3e635'],[7,8,'#a3e635'],[8,8,'#2f6b28'],[9,8,'#2f6b28'],
+        [2,9,'#2f6b28'],[3,9,'#a3e635'],[4,9,'#a3e635'],[5,9,'#2f6b28'],[6,9,'#2f6b28'],[7,9,'#2f6b28'],[8,9,'#2f6b28'],[9,9,'#2f6b28'],
+        [2,10,'#2f6b28'],[3,10,'#a3e635'],[4,10,'#a3e635'],[5,10,'#2f6b28'],[6,10,'#2f6b28'],[7,10,'#2f6b28'],[8,10,'#2f6b28'],
+        [2,11,'#24521f'],[3,11,'#24521f'],[4,11,'#24521f'],[5,11,'#24521f'],[6,11,'#24521f'],
+        [3,12,'#24521f'],[4,12,'#24521f'],[5,12,'#24521f'],
+        [9,5,'#ecfccb'],[6,7,'#ecfccb'],[3,9,'#ecfccb']
+      ];
+
+      for (const [gx, gy, color] of pixels) {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + gx * px, oy + gy * px, px, px);
+      }
+
+      const img = new Image();
+      img.onload = () => callback(img);
+      img.src = c.toDataURL('image/png');
+    }
+
+    /* =========================================================================
+       ICON RENDERING & VALIDATION
+       ========================================================================= */
+    // contentScale < 1 draws the artwork into a centred box that is that fraction of the canvas.
+    // Android adaptive layers are 108dp but only the inner 72dp is visible (2/3), and PWA
+    // maskable icons keep their safe area in the inner 80%, so those exports use a smaller box
+    // to look the same on a device as the master preview does here.
+    function renderIconToCanvas(targetCanvas, flattenBg = true, contentScale = 1) {
+      const size = targetCanvas.width;
+      const ctx = targetCanvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+
+      if (flattenBg) {
+        ctx.fillStyle = state.bgColor;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      if (!state.sourceImg) return;
+
+      const box = size * contentScale;
+      const boxX = (size - box) / 2;
+
+      const iw = state.naturalW;
+      const ih = state.naturalH;
+      const baseScale = Math.max(box / iw, box / ih);
+      const drawW = iw * baseScale * state.zoom;
+      const drawH = ih * baseScale * state.zoom;
+
+      const offsetX = boxX + (box - drawW) / 2 + (state.panX / 100) * box;
+      const offsetY = boxX + (box - drawH) / 2 + (state.panY / 100) * box;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(boxX, boxX, box, box);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(state.sourceImg, offsetX, offsetY, drawW, drawH);
+      ctx.restore();
+    }
+
+    function detectTransparency(img) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 128, 128);
+      const data = ctx.getImageData(0, 0, 128, 128).data;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 250) return true;
+      }
+      return false;
+    }
+
+    function updateValidatorUI() {
+      const w = state.naturalW;
+      const h = state.naturalH;
+      document.getElementById('dimBadge').textContent = `${w} × ${h} px`;
+      document.getElementById('fileMetaText').textContent = `Loaded: ${state.fileName} (${w}×${h} px)`;
+
+      const resText = document.getElementById('valResText');
+      const resBadge = document.getElementById('valResBadge');
+      resText.textContent = `Resolution: ${w} × ${h} px`;
+      if (state.isVector) {
+        resText.textContent = 'Resolution: vector (SVG), scales cleanly';
+        resBadge.textContent = 'PASSED';
+        resBadge.className = 'status-pill status-pass';
+      } else if (w >= 1024 && h >= 1024) {
+        resBadge.textContent = 'PASSED';
+        resBadge.className = 'status-pill status-pass';
+      } else {
+        resBadge.textContent = 'LOW RES (<1024)';
+        resBadge.className = 'status-pill status-warn';
+      }
+
+      const ratioText = document.getElementById('valRatioText');
+      const ratioBadge = document.getElementById('valRatioBadge');
+      if (w === h) {
+        ratioText.textContent = 'Aspect Ratio: 1:1 Square';
+        ratioBadge.textContent = 'PASSED';
+        ratioBadge.className = 'status-pill status-pass';
+      } else {
+        ratioText.textContent = `Aspect Ratio: ${w}:${h} (Auto-Cropped)`;
+        ratioBadge.textContent = 'CENTER CROPPED';
+        ratioBadge.className = 'status-pill status-warn';
+      }
+
+      const alphaText = document.getElementById('valAlphaText');
+      const alphaBadge = document.getElementById('valAlphaBadge');
+      if (!state.hasAlpha) {
+        alphaText.textContent = 'Transparency: 0% Alpha';
+        alphaBadge.textContent = 'iOS READY';
+        alphaBadge.className = 'status-pill status-pass';
+      } else {
+        alphaText.textContent = 'Transparency: Detected (Auto-Flattened)';
+        alphaBadge.textContent = 'FLATTENED FOR iOS';
+        alphaBadge.className = 'status-pill status-warn';
+      }
+    }
+
+    function refreshAllIconPreviews() {
+      const master = document.getElementById('masterCanvas');
+      renderIconToCanvas(master, true);
+      const dataUrl = master.toDataURL('image/png');
+
+      document.getElementById('previewIosMain').src = dataUrl;
+      document.getElementById('previewIosSmall').src = dataUrl;
+      document.getElementById('previewAndroid').src = dataUrl;
+      document.getElementById('previewFavicon').src = dataUrl;
+      updateHtmlSnippetUI();
+    }
+
+    function handleIconUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          state.sourceImg = img;
+          state.fileName = file.name;
+          state.isVector = file.type === 'image/svg+xml';
+          state.naturalW = img.naturalWidth || 1024;
+          state.naturalH = img.naturalHeight || 1024;
+          state.hasAlpha = detectTransparency(img);
+          state.zoom = 1.0;
+          state.panX = 0;
+          state.panY = 0;
+          syncSliderUI();
+          updateValidatorUI();
+          refreshAllIconPreviews();
+        };
+        img.onerror = () => alert('Sorry, that file could not be read as an image.');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncSliderUI() {
+      document.getElementById('zoomSlider').value = Math.round(state.zoom * 100);
+      document.getElementById('zoomVal').textContent = `${Math.round(state.zoom * 100)}% (${state.zoom.toFixed(2)}×)`;
+      document.getElementById('panXSlider').value = Math.round(state.panX);
+      document.getElementById('panXVal').textContent = `${Math.round(state.panX)}%`;
+      document.getElementById('panYSlider').value = Math.round(state.panY);
+      document.getElementById('panYVal').textContent = `${Math.round(state.panY)}%`;
+    }
+
+    /* =========================================================================
+       EXPORT ICON BUNDLE (.ZIP)
+       ========================================================================= */
+    function canvasToUint8Array(canvas) {
+      const dataUrl = canvas.toDataURL('image/png');
+      const base64 = dataUrl.split(',')[1];
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        arr[i] = bin.charCodeAt(i);
+      }
+      return arr;
+    }
+
+    function pngChunk(type, data) {
+      const typeBytes = new TextEncoder().encode(type);
+      const out = new Uint8Array(12 + data.length);
+      const v = new DataView(out.buffer);
+      v.setUint32(0, data.length);
+      out.set(typeBytes, 4);
+      out.set(data, 8);
+      v.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+      return out;
+    }
+
+    async function zlibDeflate(bytes) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    // Encodes a canvas as a 24-bit RGB PNG (no alpha channel). Falls back to the browser's
+    // RGBA PNG on very old browsers without CompressionStream.
+    async function canvasToOpaquePng(canvas) {
+      if (typeof CompressionStream === 'undefined') return canvasToUint8Array(canvas);
+      const w = canvas.width;
+      const h = canvas.height;
+      const rgba = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const raw = new Uint8Array((w * 3 + 1) * h);
+      let o = 0;
+      for (let y = 0; y < h; y++) {
+        raw[o++] = 0; // filter: none
+        let i = y * w * 4;
+        for (let x = 0; x < w; x++, i += 4) {
+          raw[o++] = rgba[i];
+          raw[o++] = rgba[i + 1];
+          raw[o++] = rgba[i + 2];
+        }
+      }
+      const ihdr = new Uint8Array(13);
+      const iv = new DataView(ihdr.buffer);
+      iv.setUint32(0, w);
+      iv.setUint32(4, h);
+      ihdr[8] = 8;  // bit depth
+      ihdr[9] = 2;  // colour type: truecolour, no alpha
+      const parts = [
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        pngChunk('IHDR', ihdr),
+        pngChunk('IDAT', await zlibDeflate(raw)),
+        pngChunk('IEND', new Uint8Array(0))
+      ];
+      const total = parts.reduce((n, p) => n + p.length, 0);
+      const png = new Uint8Array(total);
+      let off = 0;
+      for (const p of parts) { png.set(p, off); off += p.length; }
+      return png;
+    }
+
+    async function renderSizedPng(px, flattenBg = true, contentScale = 1) {
+      const c = document.createElement('canvas');
+      c.width = px;
+      c.height = px;
+      renderIconToCanvas(c, flattenBg, contentScale);
+      return flattenBg ? canvasToOpaquePng(c) : canvasToUint8Array(c);
+    }
+
+    async function withBusyButton(btnId, busyLabel, task) {
+      const btn = document.getElementById(btnId);
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = busyLabel;
+      try {
+        await task();
+      } catch (err) {
+        console.error(err);
+        alert('Sorry, the export failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }
+
+    // Multi-size .ico with PNG-compressed entries (supported by every current browser).
+    function buildPngIco(entries) {
+      const headerSize = 6 + 16 * entries.length;
+      const total = headerSize + entries.reduce((n, e) => n + e.png.length, 0);
+      const out = new Uint8Array(total);
+      const view = new DataView(out.buffer);
+      view.setUint16(0, 0, true);
+      view.setUint16(2, 1, true);
+      view.setUint16(4, entries.length, true);
+      let offset = headerSize;
+      entries.forEach((e, i) => {
+        const d = 6 + i * 16;
+        out[d] = e.size >= 256 ? 0 : e.size;
+        out[d + 1] = e.size >= 256 ? 0 : e.size;
+        view.setUint16(d + 4, 1, true);
+        view.setUint16(d + 6, 24, true);
+        view.setUint32(d + 8, e.png.length, true);
+        view.setUint32(d + 12, offset, true);
+        out.set(e.png, offset);
+        offset += e.png.length;
+      });
+      return out;
+    }
+
+    async function exportAllIconsZip(webOnly = false) {
+      // webOnly: favicons, touch icon, manifest and head tags at the zip root, ready to drop into a website.
+      const web = webOnly ? '' : 'web/';
+      const files = [];
+      const encoder = new TextEncoder();
+
+      if (!webOnly) {
+        // 1. iOS AppIcon.appiconset
+        const iosSpecs = [
+          { name: 'Icon-App-20x20@2x.png', px: 40, idiom: 'iphone', size: '20x20', scale: '2x' },
+          { name: 'Icon-App-20x20@3x.png', px: 60, idiom: 'iphone', size: '20x20', scale: '3x' },
+          { name: 'Icon-App-29x29@2x.png', px: 58, idiom: 'iphone', size: '29x29', scale: '2x' },
+          { name: 'Icon-App-29x29@3x.png', px: 87, idiom: 'iphone', size: '29x29', scale: '3x' },
+          { name: 'Icon-App-40x40@2x.png', px: 80, idiom: 'iphone', size: '40x40', scale: '2x' },
+          { name: 'Icon-App-40x40@3x.png', px: 120, idiom: 'iphone', size: '40x40', scale: '3x' },
+          { name: 'Icon-App-60x60@2x.png', px: 120, idiom: 'iphone', size: '60x60', scale: '2x' },
+          { name: 'Icon-App-60x60@3x.png', px: 180, idiom: 'iphone', size: '60x60', scale: '3x' },
+          { name: 'Icon-App-76x76@2x.png', px: 152, idiom: 'ipad', size: '76x76', scale: '2x' },
+          { name: 'Icon-App-83.5x83.5@2x.png', px: 167, idiom: 'ipad', size: '83.5x83.5', scale: '2x' },
+          { name: 'Icon-App-1024x1024@1x.png', px: 1024, idiom: 'ios-marketing', size: '1024x1024', scale: '1x' }
+        ];
+
+        for (const spec of iosSpecs) {
+          files.push({
+            path: `ios/AppIcon.appiconset/${spec.name}`,
+            data: await renderSizedPng(spec.px, true)
+          });
+        }
+
+        const contentsJson = {
+          images: iosSpecs.map(s => ({
+            filename: s.name,
+            idiom: s.idiom,
+            scale: s.scale,
+            size: s.size
+          })),
+          info: { author: 'xcode', version: 1 }
+        };
+        files.push({
+          path: 'ios/AppIcon.appiconset/Contents.json',
+          data: encoder.encode(JSON.stringify(contentsJson, null, 2))
+        });
+
+        // 2. Android Adaptive & Legacy Mipmaps
+        const androidDensities = [
+          { dir: 'mipmap-mdpi', legacy: 48, adaptive: 108 },
+          { dir: 'mipmap-hdpi', legacy: 72, adaptive: 162 },
+          { dir: 'mipmap-xhdpi', legacy: 96, adaptive: 216 },
+          { dir: 'mipmap-xxhdpi', legacy: 144, adaptive: 324 },
+          { dir: 'mipmap-xxxhdpi', legacy: 192, adaptive: 432 }
+        ];
+
+        for (const d of androidDensities) {
+          files.push({
+            path: `android/res/${d.dir}/ic_launcher.png`,
+            data: await renderSizedPng(d.legacy, true)
+          });
+          files.push({
+            path: `android/res/${d.dir}/ic_launcher_foreground.png`,
+            data: await renderSizedPng(d.adaptive, false, 72 / 108)
+          });
+          const bgCanvas = document.createElement('canvas');
+          bgCanvas.width = d.adaptive;
+          bgCanvas.height = d.adaptive;
+          const bctx = bgCanvas.getContext('2d');
+          bctx.fillStyle = state.bgColor;
+          bctx.fillRect(0, 0, d.adaptive, d.adaptive);
+          files.push({
+            path: `android/res/${d.dir}/ic_launcher_background.png`,
+            data: await canvasToOpaquePng(bgCanvas)
+          });
+        }
+
+        files.push({
+          path: 'android/playstore-icon-512x512.png',
+          data: await renderSizedPng(512, true)
+        });
+
+        const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+  <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+      <background android:drawable="@mipmap/ic_launcher_background"/>
+      <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+  </adaptive-icon>`;
+        files.push({
+          path: 'android/res/mipmap-anydpi-v26/ic_launcher.xml',
+          data: encoder.encode(adaptiveXml)
+        });
+
+      }
+
+      // 3. Web & PWA Favicons + HTML Head Snippet
+      const png32 = await renderSizedPng(32, true);
+      const prefix = normalizePrefix(state.webPathPrefix);
+      const appTitle = state.webAppTitle || 'My App';
+
+      const png16 = await renderSizedPng(16, true);
+      const png48 = await renderSizedPng(48, true);
+      files.push({ path: `${web}favicon-16x16.png`, data: png16 });
+      files.push({ path: `${web}favicon-32x32.png`, data: png32 });
+      files.push({ path: `${web}favicon.ico`, data: buildPngIco([
+        { size: 16, png: png16 }, { size: 32, png: png32 }, { size: 48, png: png48 }
+      ]) });
+      files.push({ path: `${web}apple-touch-icon.png`, data: await renderSizedPng(180, true) });
+      files.push({ path: `${web}icon-192.png`, data: await renderSizedPng(192, true) });
+      files.push({ path: `${web}icon-512.png`, data: await renderSizedPng(512, true) });
+      files.push({ path: `${web}icon-maskable-192.png`, data: await renderSizedPng(192, true, 0.8) });
+      files.push({ path: `${web}icon-maskable-512.png`, data: await renderSizedPng(512, true, 0.8) });
+      files.push({ path: `${web}head-tags.html`, data: encoder.encode(generateWebHtmlSnippet() + '\n') });
+
+      const manifest = {
+        name: appTitle,
+        short_name: appTitle,
+        icons: [
+          { src: `${prefix}icon-192.png`, type: 'image/png', sizes: '192x192' },
+          { src: `${prefix}icon-512.png`, type: 'image/png', sizes: '512x512' },
+          { src: `${prefix}icon-maskable-192.png`, type: 'image/png', sizes: '192x192', purpose: 'maskable' },
+          { src: `${prefix}icon-maskable-512.png`, type: 'image/png', sizes: '512x512', purpose: 'maskable' }
+        ],
+        theme_color: state.bgColor,
+        background_color: state.bgColor,
+        display: 'standalone'
+      };
+      files.push({
+        path: `${web}manifest.webmanifest`,
+        data: encoder.encode(JSON.stringify(manifest, null, 2))
+      });
+
+      const zipBlob = createZipBlob(files);
+      triggerDownload(zipBlob, webOnly ? 'favicons.zip' : 'app-icons.zip');
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    const iconDrop = document.getElementById('iconDropzone');
+    const iconInput = document.getElementById('iconFileInput');
+    // A file dropped anywhere else would make the browser navigate away and lose the user's work.
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+
+    function activateOnKey(el, input) {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.click();
+        }
+      });
+    }
+
+    iconDrop.addEventListener('click', () => iconInput.click());
+    activateOnKey(iconDrop, iconInput);
+    iconInput.addEventListener('change', (e) => {
+      handleIconUpload(e.target.files[0]);
+      e.target.value = '';
+    });
+    iconDrop.addEventListener('dragover', (e) => { e.preventDefault(); iconDrop.classList.add('dragover'); });
+    iconDrop.addEventListener('dragleave', () => iconDrop.classList.remove('dragover'));
+    iconDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      iconDrop.classList.remove('dragover');
+      handleIconUpload(e.dataTransfer.files[0]);
+    });
+
+    const dragArea = document.getElementById('canvasDragArea');
+    let isDragging = false;
+    let startX = 0, startY = 0, startPanX = 0, startPanY = 0;
+
+    function startDrag(clientX, clientY) {
+      isDragging = true;
+      startX = clientX;
+      startY = clientY;
+      startPanX = state.panX;
+      startPanY = state.panY;
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!isDragging) return;
+      const span = dragArea.clientWidth || 240;
+      const dx = ((clientX - startX) / span) * 100;
+      const dy = ((clientY - startY) / span) * 100;
+      state.panX = Math.max(-50, Math.min(50, startPanX + dx));
+      state.panY = Math.max(-50, Math.min(50, startPanY + dy));
+      syncSliderUI();
+      refreshAllIconPreviews();
+    }
+
+    dragArea.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    dragArea.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (isDragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', () => { isDragging = false; });
+
+    document.getElementById('zoomSlider').addEventListener('input', (e) => {
+      state.zoom = Number(e.target.value) / 100;
+      syncSliderUI();
+      refreshAllIconPreviews();
+    });
+
+    document.getElementById('panXSlider').addEventListener('input', (e) => {
+      state.panX = Number(e.target.value);
+      syncSliderUI();
+      refreshAllIconPreviews();
+    });
+
+    document.getElementById('panYSlider').addEventListener('input', (e) => {
+      state.panY = Number(e.target.value);
+      syncSliderUI();
+      refreshAllIconPreviews();
+    });
+
+    document.getElementById('resetTransformBtn').addEventListener('click', () => {
+      state.zoom = 1.0;
+      state.panX = 0;
+      state.panY = 0;
+      syncSliderUI();
+      refreshAllIconPreviews();
+    });
+
+    document.getElementById('bgColorPicker').addEventListener('input', (e) => {
+      state.bgColor = e.target.value;
+      document.getElementById('bgHexText').textContent = state.bgColor.toUpperCase();
+      refreshAllIconPreviews();
+    });
+
+    document.getElementById('safeZoneToggle').addEventListener('change', (e) => {
+      document.getElementById('safeZoneOverlay').classList.toggle('hidden', !e.target.checked);
+    });
+
+    document.getElementById('toggleWallpaperBtn').addEventListener('click', (e) => {
+      state.wallpaperDark = !state.wallpaperDark;
+      const box = document.getElementById('iosWallpaperBox');
+      box.classList.toggle('dark', state.wallpaperDark);
+      box.classList.toggle('light', !state.wallpaperDark);
+      e.target.textContent = state.wallpaperDark ? 'Wallpaper: Dark' : 'Wallpaper: Light';
+    });
+
+    document.querySelectorAll('#androidMaskControls button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#androidMaskControls button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const box = document.getElementById('androidMaskBox');
+        box.className = 'android-icon-box ' + btn.dataset.mask;
+      });
+    });
+
+    // Web HTML Snippet Controls
+    document.getElementById('webAppTitleInput').addEventListener('input', (e) => {
+      state.webAppTitle = e.target.value;
+      document.getElementById('previewTabTitle').textContent = state.webAppTitle || 'My App';
+      updateHtmlSnippetUI();
+    });
+
+    document.getElementById('webPathPrefixInput').addEventListener('input', (e) => {
+      state.webPathPrefix = e.target.value;
+      updateHtmlSnippetUI();
+    });
+
+    document.getElementById('copyHtmlSnippetBtn').addEventListener('click', copySnippetToClipboard);
+    document.getElementById('downloadIconsZipBtn').addEventListener('click', () => withBusyButton('downloadIconsZipBtn', 'Building icon pack…', () => exportAllIconsZip(false)));
+    document.getElementById('downloadFaviconsZipBtn').addEventListener('click', () => withBusyButton('downloadFaviconsZipBtn', 'Building favicons…', () => exportAllIconsZip(true)));
+
+    function initSample() {
+      buildSampleIconImage((img) => {
+        state.sourceImg = img;
+        state.fileName = 'pixelpeas-sample.png';
+        state.isVector = false;
+        state.naturalW = 1024;
+        state.naturalH = 1024;
+        state.hasAlpha = false;
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        syncSliderUI();
+        updateValidatorUI();
+        refreshAllIconPreviews();
+      });
+    }
+
+    document.getElementById('loadSampleIconBtn').addEventListener('click', initSample);
+    initSample();
+  </script>
+  </script>
+</body>
+</html>
