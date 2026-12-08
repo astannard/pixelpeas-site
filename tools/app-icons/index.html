@@ -920,7 +920,13 @@
           Download Complete Icon Pack (.ZIP)
         </button>
         <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
-          Includes iOS AppIcon.appiconset + Contents.json, Android mipmaps + Play 512px, Web favicons + manifest
+          Includes iOS AppIcon.appiconset + Contents.json, Android mipmaps + Play 512px, and a web/ folder with favicons + manifest
+        </div>
+        <button id="downloadFaviconsZipBtn" class="btn-copy" style="width: 100%; padding: 11px; margin-top: 12px;">
+          Website only: Download Favicons (.ZIP)
+        </button>
+        <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
+          favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, icon-192/512.png, manifest.webmanifest + head-tags.html (the snippet above)
         </div>
       </div>
     </div>
@@ -1415,125 +1421,137 @@
       }
     }
 
-    function buildSinglePngIco(pngBytes, size = 32) {
-      const header = new Uint8Array(22);
-      const view = new DataView(header.buffer);
+    // Multi-size .ico with PNG-compressed entries (supported by every current browser).
+    function buildPngIco(entries) {
+      const headerSize = 6 + 16 * entries.length;
+      const total = headerSize + entries.reduce((n, e) => n + e.png.length, 0);
+      const out = new Uint8Array(total);
+      const view = new DataView(out.buffer);
       view.setUint16(0, 0, true);
       view.setUint16(2, 1, true);
-      view.setUint16(4, 1, true);
-      header[6] = size === 256 ? 0 : size;
-      header[7] = size === 256 ? 0 : size;
-      header[8] = 0;
-      header[9] = 0;
-      view.setUint16(10, 1, true);
-      view.setUint16(12, 32, true);
-      view.setUint32(14, pngBytes.length, true);
-      view.setUint32(18, 22, true);
-
-      const out = new Uint8Array(22 + pngBytes.length);
-      out.set(header, 0);
-      out.set(pngBytes, 22);
+      view.setUint16(4, entries.length, true);
+      let offset = headerSize;
+      entries.forEach((e, i) => {
+        const d = 6 + i * 16;
+        out[d] = e.size >= 256 ? 0 : e.size;
+        out[d + 1] = e.size >= 256 ? 0 : e.size;
+        view.setUint16(d + 4, 1, true);
+        view.setUint16(d + 6, 24, true);
+        view.setUint32(d + 8, e.png.length, true);
+        view.setUint32(d + 12, offset, true);
+        out.set(e.png, offset);
+        offset += e.png.length;
+      });
       return out;
     }
 
-    async function exportAllIconsZip() {
+    async function exportAllIconsZip(webOnly = false) {
+      // webOnly: favicons, touch icon, manifest and head tags at the zip root, ready to drop into a website.
+      const web = webOnly ? '' : 'web/';
       const files = [];
       const encoder = new TextEncoder();
 
-      // 1. iOS AppIcon.appiconset
-      const iosSpecs = [
-        { name: 'Icon-App-20x20@2x.png', px: 40, idiom: 'iphone', size: '20x20', scale: '2x' },
-        { name: 'Icon-App-20x20@3x.png', px: 60, idiom: 'iphone', size: '20x20', scale: '3x' },
-        { name: 'Icon-App-29x29@2x.png', px: 58, idiom: 'iphone', size: '29x29', scale: '2x' },
-        { name: 'Icon-App-29x29@3x.png', px: 87, idiom: 'iphone', size: '29x29', scale: '3x' },
-        { name: 'Icon-App-40x40@2x.png', px: 80, idiom: 'iphone', size: '40x40', scale: '2x' },
-        { name: 'Icon-App-40x40@3x.png', px: 120, idiom: 'iphone', size: '40x40', scale: '3x' },
-        { name: 'Icon-App-60x60@2x.png', px: 120, idiom: 'iphone', size: '60x60', scale: '2x' },
-        { name: 'Icon-App-60x60@3x.png', px: 180, idiom: 'iphone', size: '60x60', scale: '3x' },
-        { name: 'Icon-App-76x76@2x.png', px: 152, idiom: 'ipad', size: '76x76', scale: '2x' },
-        { name: 'Icon-App-83.5x83.5@2x.png', px: 167, idiom: 'ipad', size: '83.5x83.5', scale: '2x' },
-        { name: 'Icon-App-1024x1024@1x.png', px: 1024, idiom: 'ios-marketing', size: '1024x1024', scale: '1x' }
-      ];
+      if (!webOnly) {
+        // 1. iOS AppIcon.appiconset
+        const iosSpecs = [
+          { name: 'Icon-App-20x20@2x.png', px: 40, idiom: 'iphone', size: '20x20', scale: '2x' },
+          { name: 'Icon-App-20x20@3x.png', px: 60, idiom: 'iphone', size: '20x20', scale: '3x' },
+          { name: 'Icon-App-29x29@2x.png', px: 58, idiom: 'iphone', size: '29x29', scale: '2x' },
+          { name: 'Icon-App-29x29@3x.png', px: 87, idiom: 'iphone', size: '29x29', scale: '3x' },
+          { name: 'Icon-App-40x40@2x.png', px: 80, idiom: 'iphone', size: '40x40', scale: '2x' },
+          { name: 'Icon-App-40x40@3x.png', px: 120, idiom: 'iphone', size: '40x40', scale: '3x' },
+          { name: 'Icon-App-60x60@2x.png', px: 120, idiom: 'iphone', size: '60x60', scale: '2x' },
+          { name: 'Icon-App-60x60@3x.png', px: 180, idiom: 'iphone', size: '60x60', scale: '3x' },
+          { name: 'Icon-App-76x76@2x.png', px: 152, idiom: 'ipad', size: '76x76', scale: '2x' },
+          { name: 'Icon-App-83.5x83.5@2x.png', px: 167, idiom: 'ipad', size: '83.5x83.5', scale: '2x' },
+          { name: 'Icon-App-1024x1024@1x.png', px: 1024, idiom: 'ios-marketing', size: '1024x1024', scale: '1x' }
+        ];
 
-      for (const spec of iosSpecs) {
+        for (const spec of iosSpecs) {
+          files.push({
+            path: `ios/AppIcon.appiconset/${spec.name}`,
+            data: await renderSizedPng(spec.px, true)
+          });
+        }
+
+        const contentsJson = {
+          images: iosSpecs.map(s => ({
+            filename: s.name,
+            idiom: s.idiom,
+            scale: s.scale,
+            size: s.size
+          })),
+          info: { author: 'xcode', version: 1 }
+        };
         files.push({
-          path: `ios/AppIcon.appiconset/${spec.name}`,
-          data: await renderSizedPng(spec.px, true)
+          path: 'ios/AppIcon.appiconset/Contents.json',
+          data: encoder.encode(JSON.stringify(contentsJson, null, 2))
         });
+
+        // 2. Android Adaptive & Legacy Mipmaps
+        const androidDensities = [
+          { dir: 'mipmap-mdpi', legacy: 48, adaptive: 108 },
+          { dir: 'mipmap-hdpi', legacy: 72, adaptive: 162 },
+          { dir: 'mipmap-xhdpi', legacy: 96, adaptive: 216 },
+          { dir: 'mipmap-xxhdpi', legacy: 144, adaptive: 324 },
+          { dir: 'mipmap-xxxhdpi', legacy: 192, adaptive: 432 }
+        ];
+
+        for (const d of androidDensities) {
+          files.push({
+            path: `android/res/${d.dir}/ic_launcher.png`,
+            data: await renderSizedPng(d.legacy, true)
+          });
+          files.push({
+            path: `android/res/${d.dir}/ic_launcher_foreground.png`,
+            data: await renderSizedPng(d.adaptive, false, 72 / 108)
+          });
+          const bgCanvas = document.createElement('canvas');
+          bgCanvas.width = d.adaptive;
+          bgCanvas.height = d.adaptive;
+          const bctx = bgCanvas.getContext('2d');
+          bctx.fillStyle = state.bgColor;
+          bctx.fillRect(0, 0, d.adaptive, d.adaptive);
+          files.push({
+            path: `android/res/${d.dir}/ic_launcher_background.png`,
+            data: await canvasToOpaquePng(bgCanvas)
+          });
+        }
+
+        files.push({
+          path: 'android/playstore-icon-512x512.png',
+          data: await renderSizedPng(512, true)
+        });
+
+        const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+  <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+      <background android:drawable="@mipmap/ic_launcher_background"/>
+      <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+  </adaptive-icon>`;
+        files.push({
+          path: 'android/res/mipmap-anydpi-v26/ic_launcher.xml',
+          data: encoder.encode(adaptiveXml)
+        });
+
       }
-
-      const contentsJson = {
-        images: iosSpecs.map(s => ({
-          filename: s.name,
-          idiom: s.idiom,
-          scale: s.scale,
-          size: s.size
-        })),
-        info: { author: 'xcode', version: 1 }
-      };
-      files.push({
-        path: 'ios/AppIcon.appiconset/Contents.json',
-        data: encoder.encode(JSON.stringify(contentsJson, null, 2))
-      });
-
-      // 2. Android Adaptive & Legacy Mipmaps
-      const androidDensities = [
-        { dir: 'mipmap-mdpi', legacy: 48, adaptive: 108 },
-        { dir: 'mipmap-hdpi', legacy: 72, adaptive: 162 },
-        { dir: 'mipmap-xhdpi', legacy: 96, adaptive: 216 },
-        { dir: 'mipmap-xxhdpi', legacy: 144, adaptive: 324 },
-        { dir: 'mipmap-xxxhdpi', legacy: 192, adaptive: 432 }
-      ];
-
-      for (const d of androidDensities) {
-        files.push({
-          path: `android/res/${d.dir}/ic_launcher.png`,
-          data: await renderSizedPng(d.legacy, true)
-        });
-        files.push({
-          path: `android/res/${d.dir}/ic_launcher_foreground.png`,
-          data: await renderSizedPng(d.adaptive, false, 72 / 108)
-        });
-        const bgCanvas = document.createElement('canvas');
-        bgCanvas.width = d.adaptive;
-        bgCanvas.height = d.adaptive;
-        const bctx = bgCanvas.getContext('2d');
-        bctx.fillStyle = state.bgColor;
-        bctx.fillRect(0, 0, d.adaptive, d.adaptive);
-        files.push({
-          path: `android/res/${d.dir}/ic_launcher_background.png`,
-          data: await canvasToOpaquePng(bgCanvas)
-        });
-      }
-
-      files.push({
-        path: 'android/playstore-icon-512x512.png',
-        data: await renderSizedPng(512, true)
-      });
-
-      const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@mipmap/ic_launcher_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-</adaptive-icon>`;
-      files.push({
-        path: 'android/res/mipmap-anydpi-v26/ic_launcher.xml',
-        data: encoder.encode(adaptiveXml)
-      });
 
       // 3. Web & PWA Favicons + HTML Head Snippet
       const png32 = await renderSizedPng(32, true);
       const prefix = normalizePrefix(state.webPathPrefix);
       const appTitle = state.webAppTitle || 'My App';
 
-      files.push({ path: 'web/favicon-16x16.png', data: await renderSizedPng(16, true) });
-      files.push({ path: 'web/favicon-32x32.png', data: png32 });
-      files.push({ path: 'web/favicon.ico', data: buildSinglePngIco(png32, 32) });
-      files.push({ path: 'web/apple-touch-icon.png', data: await renderSizedPng(180, true) });
-      files.push({ path: 'web/icon-192.png', data: await renderSizedPng(192, true) });
-      files.push({ path: 'web/icon-512.png', data: await renderSizedPng(512, true) });
-      files.push({ path: 'web/icon-maskable-512.png', data: await renderSizedPng(512, true, 0.8) });
-      files.push({ path: 'web/head-tags.html', data: encoder.encode(generateWebHtmlSnippet() + '\n') });
+      const png16 = await renderSizedPng(16, true);
+      const png48 = await renderSizedPng(48, true);
+      files.push({ path: `${web}favicon-16x16.png`, data: png16 });
+      files.push({ path: `${web}favicon-32x32.png`, data: png32 });
+      files.push({ path: `${web}favicon.ico`, data: buildPngIco([
+        { size: 16, png: png16 }, { size: 32, png: png32 }, { size: 48, png: png48 }
+      ]) });
+      files.push({ path: `${web}apple-touch-icon.png`, data: await renderSizedPng(180, true) });
+      files.push({ path: `${web}icon-192.png`, data: await renderSizedPng(192, true) });
+      files.push({ path: `${web}icon-512.png`, data: await renderSizedPng(512, true) });
+      files.push({ path: `${web}icon-maskable-512.png`, data: await renderSizedPng(512, true, 0.8) });
+      files.push({ path: `${web}head-tags.html`, data: encoder.encode(generateWebHtmlSnippet() + '\n') });
 
       const manifest = {
         name: appTitle,
@@ -1548,12 +1566,12 @@
         display: 'standalone'
       };
       files.push({
-        path: 'web/manifest.webmanifest',
+        path: `${web}manifest.webmanifest`,
         data: encoder.encode(JSON.stringify(manifest, null, 2))
       });
 
       const zipBlob = createZipBlob(files);
-      triggerDownload(zipBlob, 'pixelpeas-app-icons.zip');
+      triggerDownload(zipBlob, webOnly ? 'favicons.zip' : 'app-icons.zip');
     }
 
     /* =========================================================================
@@ -1689,7 +1707,8 @@
     });
 
     document.getElementById('copyHtmlSnippetBtn').addEventListener('click', copySnippetToClipboard);
-    document.getElementById('downloadIconsZipBtn').addEventListener('click', () => withBusyButton('downloadIconsZipBtn', 'Building icon pack…', exportAllIconsZip));
+    document.getElementById('downloadIconsZipBtn').addEventListener('click', () => withBusyButton('downloadIconsZipBtn', 'Building icon pack…', () => exportAllIconsZip(false)));
+    document.getElementById('downloadFaviconsZipBtn').addEventListener('click', () => withBusyButton('downloadFaviconsZipBtn', 'Building favicons…', () => exportAllIconsZip(true)));
 
     function initSample() {
       buildSampleIconImage((img) => {
