@@ -351,3 +351,80 @@ a.tool-card:focus-visible {
 .page .section-heading:first-child {
   margin-top: 0.4em;
 }
+
+/* ---------- Text pages (e.g. /guide/) ---------- */
+.prose header {
+  margin-top: 10px;
+}
+
+.page h1.guide-title {
+  font-size: 5rem;
+}
+
+.prose .lede {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--pp-muted);
+  max-width: 640px;
+  margin: 0 auto 10px;
+}
+
+.prose .pixel-box {
+  text-align: left;
+  margin: 34px 0;
+  padding: 24px 28px;
+}
+
+.prose .pixel-box h2 {
+  font-size: 2.4rem;
+  color: var(--pp-lime);
+  margin: 0 0 0.3em;
+  line-height: 1;
+}
+
+.prose h3 {
+  font-size: 1.05rem;
+  color: var(--pp-lime);
+  margin: 1.3em 0 0.4em;
+}
+
+.prose p,
+.prose li {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+  margin: 0;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose code {
+  font-family: var(--pp-font-code);
+  font-size: 0.88em;
+  color: var(--pp-lime);
+}
+
+.prose .btn-pea {
+  margin-top: 10px;
+  font-size: 0.95rem;
+}
+
+.page footer a {
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .page h1.guide-title {
+    font-size: 3.6rem;
+  }
+
+  .prose .pixel-box {
+    padding: 18px;
+  }
+}

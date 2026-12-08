@@ -14,5 +14,6 @@ Source for [pixelpeas.com](https://pixelpeas.com), a small hub of free tools tha
 
 1. Put the tool in `tools/<name>/index.html`. Link `/assets/css/site.css`, copy the `site-bar` nav from an existing tool, and use the `--pp-*` tokens for colours and fonts.
 2. Copy a `tool-card` block in `index.html` and point it at `/tools/<name>/`.
+3. SEO: copy the canonical, Open Graph and JSON-LD tags from an existing tool's `<head>` and update them, add the URL to `sitemap.xml`, and add a short section to `guide/index.html`.
 
 No build step: open `index.html` through any static server (for example `python3 -m http.server`) to preview.
