@@ -87,7 +87,8 @@ a {
 .neon {
   font-family: var(--pp-font-pixel);
   font-weight: normal;
-  background: linear-gradient(to bottom, var(--pp-lime) 0%, var(--pp-green) 100%);
+  /* Lime at the top, deepening to a darker green at the bottom */
+  background: linear-gradient(to bottom, var(--pp-lime) 0%, var(--pp-lime) 20%, var(--pp-green) 65%, #2a7a24 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
