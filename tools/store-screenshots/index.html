@@ -861,6 +861,165 @@
       gap: 6px;
       margin-left: auto;
     }
+
+    @font-face {
+      font-family: 'Inter';
+      src: url('/assets/fonts/Inter/Inter-800.woff2') format('woff2');
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Poppins';
+      src: url('/assets/fonts/Poppins/Poppins-700.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('/assets/fonts/Montserrat/Montserrat-800.woff2') format('woff2');
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('/assets/fonts/DM_Sans/DMSans-700.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('/assets/fonts/Space_Grotesk/SpaceGrotesk-700.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Caveat';
+      src: url('/assets/fonts/Caveat/Caveat-700.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Pacifico';
+      src: url('/assets/fonts/Pacifico/Pacifico-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Kalam';
+      src: url('/assets/fonts/Kalam/Kalam-700.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Patrick Hand';
+      src: url('/assets/fonts/Patrick_Hand/PatrickHand-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Permanent Marker';
+      src: url('/assets/fonts/Permanent_Marker/PermanentMarker-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Bebas Neue';
+      src: url('/assets/fonts/Bebas_Neue/BebasNeue-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Righteous';
+      src: url('/assets/fonts/Righteous/Righteous-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Bungee';
+      src: url('/assets/fonts/Bungee/Bungee-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Lobster';
+      src: url('/assets/fonts/Lobster/Lobster-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Abril Fatface';
+      src: url('/assets/fonts/Abril_Fatface/AbrilFatface-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Press Start 2P';
+      src: url('/assets/fonts/Press_Start_2P/PressStart2P-400.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    .size-row {
+      margin: 8px 0 0;
+    }
+
+    .size-row input[type="range"] {
+      flex: 1;
+    }
+
+    .size-row .control-val {
+      min-width: 42px;
+      text-align: right;
+    }
+
+    /* ---------- Font picker ---------- */
+    .font-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 6px;
+    }
+
+    .font-btn {
+      justify-content: flex-start;
+      padding: 8px 10px;
+      font-size: 1.05rem;
+      font-weight: normal;
+      text-align: left;
+      line-height: 1.2;
+      min-height: 42px;
+    }
+
+    .font-btn[aria-checked="true"] {
+      border-color: var(--pp-lime);
+      background: var(--pp-green-tint);
+      color: var(--pp-lime);
+    }
+
+    .prefs-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -931,11 +1090,34 @@
         <div class="control-group">
           <div class="control-row"><span>Marketing Headline</span></div>
           <input type="text" id="slideHeadlineInput" value="Level Up Your Workflow" />
+          <div class="control-row size-row">
+            <span>Size</span>
+            <input type="range" id="headSizeSlider" min="50" max="200" step="5" value="100" aria-label="Headline size" />
+            <span class="control-val" id="headSizeVal">100%</span>
+          </div>
         </div>
 
         <div class="control-group">
           <div class="control-row"><span>Subheadline</span></div>
           <input type="text" id="slideSubheadlineInput" value="Fast, focused, and built for everyday clarity" />
+          <div class="control-row size-row">
+            <span>Size</span>
+            <input type="range" id="subSizeSlider" min="50" max="200" step="5" value="100" aria-label="Subheadline size" />
+            <span class="control-val" id="subSizeVal">100%</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <span>Headline Font</span>
+            <span class="control-val" id="fontNameText">System Sans</span>
+          </div>
+          <div id="fontPicker" class="swatch-groups" role="radiogroup" aria-label="Headline font"></div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="fontForSubToggle" />
+            <span>Use this font for the subheadline too</span>
+          </label>
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 6px;">All fonts are free under the SIL Open Font License (Permanent Marker: Apache 2.0), including for commercial use. They're hosted on this site, so nothing is loaded from Google.</div>
         </div>
 
         <div class="control-group">
@@ -986,6 +1168,10 @@
         <button id="downloadScreensZipBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem; margin-top: 16px;">
           Download All Store Screenshots (.ZIP)
         </button>
+        <div class="prefs-note">
+          <span>Your style choices are saved in this browser only.</span>
+          <button id="resetStylesBtn" class="btn-sm" type="button">Reset styles</button>
+        </div>
       </div>
     </div>
 
@@ -1112,7 +1298,11 @@
         }
       ],
       activeSlideIdx: 0,
-      theme: 'peapod'
+      theme: 'peapod',
+      font: 'system',
+      headSize: 100,
+      subSize: 100,
+      fontForSub: false
     };
 
     /* =========================================================================
@@ -1247,6 +1437,92 @@
         btn.disabled = false;
         btn.textContent = label;
       }
+    }
+
+    /* =========================================================================
+       HEADLINE FONTS (self-hosted from /assets/fonts, all free licences)
+       scale evens out how big each font looks at the same pixel size.
+       ========================================================================= */
+    const FONTS = [
+      {"id": "system", "name": "System Sans", "group": "Sans serif", "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif", "weight": 800, "scale": 1.0},
+      {"id": "inter", "name": "Inter", "group": "Sans serif", "family": "Inter", "weight": 800, "scale": 1.0},
+      {"id": "poppins", "name": "Poppins", "group": "Sans serif", "family": "Poppins", "weight": 700, "scale": 0.95},
+      {"id": "montserrat", "name": "Montserrat", "group": "Sans serif", "family": "Montserrat", "weight": 800, "scale": 0.92},
+      {"id": "dmsans", "name": "DM Sans", "group": "Sans serif", "family": "DM Sans", "weight": 700, "scale": 1.0},
+      {"id": "spacegrotesk", "name": "Space Grotesk", "group": "Sans serif", "family": "Space Grotesk", "weight": 700, "scale": 1.0},
+      {"id": "lexend", "name": "Lexend Deca", "group": "Sans serif", "family": "Lexend-Deca", "weight": 700, "scale": 1.0},
+      {"id": "caveat", "name": "Caveat", "group": "Handwritten", "family": "Caveat", "weight": 700, "scale": 1.35},
+      {"id": "pacifico", "name": "Pacifico", "group": "Handwritten", "family": "Pacifico", "weight": 400, "scale": 0.95},
+      {"id": "kalam", "name": "Kalam", "group": "Handwritten", "family": "Kalam", "weight": 700, "scale": 1.05},
+      {"id": "patrickhand", "name": "Patrick Hand", "group": "Handwritten", "family": "Patrick Hand", "weight": 400, "scale": 1.15},
+      {"id": "marker", "name": "Permanent Marker", "group": "Handwritten", "family": "Permanent Marker", "weight": 400, "scale": 1.0},
+      {"id": "indieflower", "name": "Indie Flower", "group": "Handwritten", "family": "IndieFlower", "weight": 400, "scale": 1.2},
+      {"id": "bebas", "name": "Bebas Neue", "group": "Stylized", "family": "Bebas Neue", "weight": 400, "scale": 1.35},
+      {"id": "righteous", "name": "Righteous", "group": "Stylized", "family": "Righteous", "weight": 400, "scale": 1.0},
+      {"id": "bungee", "name": "Bungee", "group": "Stylized", "family": "Bungee", "weight": 400, "scale": 0.85},
+      {"id": "lobster", "name": "Lobster", "group": "Stylized", "family": "Lobster", "weight": 400, "scale": 1.05},
+      {"id": "abril", "name": "Abril Fatface", "group": "Stylized", "family": "Abril Fatface", "weight": 400, "scale": 1.0},
+      {"id": "pressstart", "name": "Press Start 2P", "group": "Stylized", "family": "Press Start 2P", "weight": 400, "scale": 0.6},
+      {"id": "jersey", "name": "Jersey 10", "group": "Stylized", "family": "Jersey10", "weight": 400, "scale": 1.35}
+    ];
+    const FONT_BY_ID = Object.fromEntries(FONTS.map(f => [f.id, f]));
+
+    function fontStack(f) {
+      return f.id === 'system' ? f.family : `"${f.family}", -apple-system, sans-serif`;
+    }
+
+    function canvasFont(f, weight, px) {
+      return `${weight} ${Math.round(px * f.scale)}px ${fontStack(f)}`;
+    }
+
+    // Canvas can't wait for web fonts by itself: load the chosen one, then redraw.
+    async function ensureFontLoaded(f) {
+      if (f.id === 'system' || !document.fonts) return;
+      try {
+        await document.fonts.load(`${f.weight} 40px "${f.family}"`);
+      } catch (e) {
+        console.warn('Font failed to load', f.name, e);
+      }
+    }
+
+    function buildFontPicker() {
+      const root = document.getElementById('fontPicker');
+      root.innerHTML = '';
+      const groups = [...new Set(FONTS.map(f => f.group))];
+      for (const g of groups) {
+        const wrap = document.createElement('div');
+        const label = document.createElement('div');
+        label.className = 'swatch-group__label';
+        label.textContent = g;
+        const row = document.createElement('div');
+        row.className = 'font-row';
+        for (const f of FONTS.filter(x => x.group === g)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'font-btn';
+          b.setAttribute('role', 'radio');
+          b.dataset.font = f.id;
+          b.textContent = f.name;
+          b.title = f.name;
+          b.style.fontFamily = fontStack(f);
+          b.style.fontWeight = f.weight;
+          b.style.fontSize = `${(1.05 * Math.min(f.scale, 1.2)).toFixed(2)}rem`;
+          b.addEventListener('click', () => selectFont(f.id));
+          row.appendChild(b);
+        }
+        wrap.append(label, row);
+        root.appendChild(wrap);
+      }
+    }
+
+    async function selectFont(id) {
+      state.font = id;
+      document.querySelectorAll('#fontPicker .font-btn').forEach(b =>
+        b.setAttribute('aria-checked', String(b.dataset.font === id)));
+      document.getElementById('fontNameText').textContent = FONT_BY_ID[id].name;
+      refreshScreenshotUI();
+      await ensureFontLoaded(FONT_BY_ID[id]);
+      refreshScreenshotUI();
     }
 
     /* =========================================================================
@@ -1392,12 +1668,39 @@
     // Once the custom swatch is in use, it shows the user's own colours.
     function updateCustomSwatch() {
       const b = document.querySelector('#themeSwatches [data-theme="custom"]');
+      if (!b) return;
       b.style.background = themeCss(resolveTheme('custom'));
     }
 
     /* =========================================================================
        STORE SCREENSHOTS STUDIO RENDERER
        ========================================================================= */
+    // Splits text into lines that fit maxWidth (current ctx.font), so big text wraps instead of squashing.
+    function wrapLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (line && ctx.measureText(test).width > maxWidth) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    // Draws wrapped text with its first baseline at y; returns the y of the last baseline.
+    function drawWrapped(ctx, text, x, y, maxWidth, px) {
+      const lines = wrapLines(ctx, text, maxWidth);
+      const lh = px * 1.15;
+      lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh, maxWidth));
+      return y + Math.max(0, lines.length - 1) * lh;
+    }
+
     function renderScreenshotSlide(canvas, slide, width, height) {
       canvas.width = width;
       canvas.height = height;
@@ -1405,19 +1708,46 @@
       const bezel = document.getElementById('bezelSelect').value;
       const theme = resolveTheme(state.theme);
       const colors = themeColors(theme);
+      const headFont = FONT_BY_ID[state.font] || FONTS[0];
+      const subFont = state.fontForSub ? headFont : FONTS[0];
+      const headWeight = headFont.id === 'system' ? 800 : headFont.weight;
+      const subWeight = subFont.id === 'system' ? 500 : subFont.weight;
       paintThemeBackground(ctx, theme, width, height);
 
       const isLandscape = width > height;
 
+      const headScale = state.headSize / 100;
+      const subScale = state.subSize / 100;
+
       if (isLandscape) {
-        ctx.fillStyle = colors.text;
-        ctx.font = `800 ${Math.round(height * 0.11)}px -apple-system, sans-serif`;
+        // Stack headline + subheadline and centre the block vertically.
+        const maxW = width * 0.56;
+        const headText = slide.headline || 'App Headline';
+        ctx.textBaseline = 'alphabetic';
         ctx.textAlign = 'left';
-        ctx.fillText(slide.headline || 'App Headline', width * 0.06, height * 0.44, width * 0.56);
+        // The banner is short, so shrink both sizes together until the text block fits.
+        let fit = 1, hPx, sPx, gap, blockH;
+        for (let i = 0; i < 12; i++) {
+          hPx = height * 0.11 * headScale * fit;
+          sPx = height * 0.065 * subScale * fit;
+          gap = sPx * 0.9;
+          ctx.font = canvasFont(headFont, headWeight, hPx);
+          const hLines = wrapLines(ctx, headText, maxW).length;
+          ctx.font = canvasFont(subFont, subWeight, sPx);
+          const sLines = slide.subheadline ? wrapLines(ctx, slide.subheadline, maxW).length : 0;
+          blockH = hLines * hPx * 1.15 + (sLines ? gap + sLines * sPx * 1.15 : 0);
+          if (blockH <= height * 0.84) break;
+          fit *= 0.9;
+        }
+        const top = (height - blockH) / 2;
+
+        ctx.fillStyle = colors.text;
+        ctx.font = canvasFont(headFont, headWeight, hPx);
+        const lastHead = drawWrapped(ctx, headText, width * 0.06, top + hPx * 0.9, maxW, hPx);
 
         ctx.fillStyle = colors.sub;
-        ctx.font = `500 ${Math.round(height * 0.055)}px -apple-system, sans-serif`;
-        ctx.fillText(slide.subheadline || '', width * 0.06, height * 0.58, width * 0.56);
+        ctx.font = canvasFont(subFont, subWeight, sPx);
+        drawWrapped(ctx, slide.subheadline, width * 0.06, lastHead + hPx * 0.25 + gap + sPx * 0.9, maxW, sPx);
 
         if (state.sourceImg) {
           const iconSize = height * 0.46;
@@ -1426,22 +1756,22 @@
         return;
       }
 
-      const headSize = Math.round(width * 0.072);
-      const subSize = Math.round(width * 0.038);
-
-      ctx.fillStyle = colors.text;
-      ctx.font = `800 ${headSize}px -apple-system, sans-serif`;
+      const headSize = width * 0.072 * headScale;
+      const subSize = width * 0.042 * subScale;
+      // Text stacks from the top; the device frame starts below it and keeps its bottom edge.
       ctx.textAlign = 'center';
-      ctx.fillText(slide.headline || '', width / 2, height * 0.11, width * 0.88);
+      ctx.fillStyle = colors.text;
+      ctx.font = canvasFont(headFont, headWeight, headSize);
+      const lastHead = drawWrapped(ctx, slide.headline, width / 2, height * 0.05 + headSize, width * 0.88, headSize);
 
       ctx.fillStyle = colors.sub;
-      ctx.font = `500 ${subSize}px -apple-system, sans-serif`;
-      ctx.fillText(slide.subheadline || '', width / 2, height * 0.16, width * 0.86);
+      ctx.font = canvasFont(subFont, subWeight, subSize);
+      const subY = drawWrapped(ctx, slide.subheadline, width / 2, lastHead + subSize * 1.5, width * 0.86, subSize);
 
       const frameW = width * 0.78;
-      const frameH = height * 0.74;
+      const frameY = Math.max(height * 0.2, subY + height * 0.035);
+      const frameH = height * 0.95 - frameY;
       const frameX = (width - frameW) / 2;
-      const frameY = height * 0.21;
       const radius = width * 0.06;
 
       ctx.save();
@@ -1505,9 +1835,11 @@
       const previewCanvas = document.getElementById('screenshotPreviewCanvas');
       const scale = 460 / Math.max(w, h);
       renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale));
+      savePrefs();
     }
 
     async function exportAllScreenshotsZip() {
+      await ensureFontLoaded(FONT_BY_ID[state.font] || FONTS[0]);
       const { w, h } = getSelectedPresetDims();
       const offscreen = document.createElement('canvas');
       const files = [];
@@ -1662,8 +1994,105 @@
       refreshScreenshotUI();
     }));
 
+    document.getElementById('fontForSubToggle').addEventListener('change', (e) => {
+      state.fontForSub = e.target.checked;
+      refreshScreenshotUI();
+    });
+
+    [['headSizeSlider', 'headSizeVal', 'headSize'], ['subSizeSlider', 'subSizeVal', 'subSize']].forEach(([sliderId, valId, key]) => {
+      document.getElementById(sliderId).addEventListener('input', (e) => {
+        state[key] = Number(e.target.value);
+        document.getElementById(valId).textContent = `${state[key]}%`;
+        refreshScreenshotUI();
+      });
+    });
+
+    const PREFS_KEY = 'pixelpeas:store-screenshots:styles:v1';
+    let prefsReady = false;
+
+    function currentPrefs() {
+      return {
+        theme: state.theme,
+        custom: { mode: customTheme.mode, a: customTheme.a, b: customTheme.b, angle: customTheme.angle },
+        font: state.font,
+        fontForSub: state.fontForSub,
+        headSize: state.headSize,
+        subSize: state.subSize,
+        bezel: document.getElementById('bezelSelect').value,
+        preset: document.getElementById('devicePresetSelect').value
+      };
+    }
+
+    function applyPrefs(p) {
+      const setSelect = (id, v) => {
+        const el = document.getElementById(id);
+        if (v && [...el.options].some(o => o.value === v)) el.value = v;
+      };
+      setSelect('bezelSelect', p.bezel);
+      setSelect('devicePresetSelect', p.preset);
+      if (p.custom) {
+        const c = p.custom;
+        if (/^#[0-9a-f]{6}$/i.test(c.a)) customTheme.a = c.a;
+        if (/^#[0-9a-f]{6}$/i.test(c.b)) customTheme.b = c.b;
+        if (Number.isFinite(c.angle)) customTheme.angle = c.angle;
+        if (c.mode === 'solid' || c.mode === 'gradient') customTheme.mode = c.mode;
+        document.getElementById('customColorA').value = customTheme.a;
+        document.getElementById('customColorB').value = customTheme.b;
+        document.getElementById('customAngle').value = customTheme.angle;
+        document.getElementById('customAngleVal').textContent = `${customTheme.angle}°`;
+        const radio = document.querySelector(`input[name="customMode"][value="${customTheme.mode}"]`);
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+      }
+      for (const [key, slider, label] of [['headSize', 'headSizeSlider', 'headSizeVal'], ['subSize', 'subSizeSlider', 'subSizeVal']]) {
+        if (Number.isFinite(p[key])) {
+          state[key] = Math.min(200, Math.max(50, p[key]));
+          document.getElementById(slider).value = state[key];
+          document.getElementById(label).textContent = `${state[key]}%`;
+        }
+      }
+      if (typeof p.fontForSub === 'boolean') {
+        state.fontForSub = p.fontForSub;
+        document.getElementById('fontForSubToggle').checked = p.fontForSub;
+      }
+    }
+
+    /* =========================================================================
+       SAVED STYLE CHOICES
+       Kept in this browser's localStorage only (never sent anywhere). Only style
+       settings are stored, not images or slide text.
+       ========================================================================= */
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePrefs() {
+      if (!prefsReady) return;
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(currentPrefs()));
+      } catch (e) {
+        // Storage can be blocked (private mode, strict settings); the tool still works.
+      }
+    }
+
+    document.getElementById('resetStylesBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(PREFS_KEY); } catch (e) {}
+      location.reload();
+    });
+
+    const savedPrefs = loadPrefs();
+    applyPrefs(savedPrefs);
+    buildFontPicker();
+    selectFont(FONT_BY_ID[savedPrefs.font] ? savedPrefs.font : 'system');
     buildThemeSwatches();
-    selectTheme('peapod');
+    if (savedPrefs.custom) updateCustomSwatch();
+    selectTheme(savedPrefs.theme === 'custom' || THEMES[savedPrefs.theme] ? savedPrefs.theme : 'peapod');
+    prefsReady = true;
+    savePrefs();
     initSample();
   </script>
 </body>

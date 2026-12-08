@@ -774,6 +774,17 @@
       .site-bar__home .neon { font-size: 2rem; }
       .tool-title { font-size: 1.9rem; }
     }
+
+    .prefs-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -979,6 +990,10 @@
         </button>
         <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
           favicon.ico, favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, PWA icons (192/512 + maskable), manifest.webmanifest + head-tags.html (the snippet above)
+        </div>
+        <div class="prefs-note">
+          <span>Your style choices are saved in this browser only.</span>
+          <button id="resetStylesBtn" class="btn-sm" type="button">Reset styles</button>
         </div>
       </div>
     </div>
@@ -1782,9 +1797,81 @@
       });
     }
 
+    const PREFS_KEY = 'pixelpeas:app-icons:styles:v1';
+    let prefsReady = false;
+
+    function currentPrefs() {
+      return {
+        bgColor: state.bgColor,
+        webAppTitle: state.webAppTitle,
+        webPathPrefix: state.webPathPrefix,
+        safeZone: document.getElementById('safeZoneToggle').checked,
+        wallpaperDark: state.wallpaperDark,
+        androidMask: document.getElementById('androidMaskBox').className.replace('android-icon-box', '').trim()
+      };
+    }
+
+    function applyPrefs(p) {
+      if (/^#[0-9a-f]{6}$/i.test(p.bgColor || '')) {
+        const el = document.getElementById('bgColorPicker');
+        el.value = p.bgColor;
+        el.dispatchEvent(new Event('input'));
+      }
+      for (const [key, id] of [['webAppTitle', 'webAppTitleInput'], ['webPathPrefix', 'webPathPrefixInput']]) {
+        if (typeof p[key] === 'string') {
+          const el = document.getElementById(id);
+          el.value = p[key];
+          el.dispatchEvent(new Event('input'));
+        }
+      }
+      if (typeof p.safeZone === 'boolean') {
+        const el = document.getElementById('safeZoneToggle');
+        el.checked = p.safeZone;
+        el.dispatchEvent(new Event('change'));
+      }
+      if (p.wallpaperDark === false) document.getElementById('toggleWallpaperBtn').click();
+      const maskBtn = document.querySelector(`#androidMaskControls button[data-mask="${p.androidMask}"]`);
+      if (maskBtn) maskBtn.click();
+    }
+
+    // Save whenever a style control changes.
+    ['bgColorPicker', 'webAppTitleInput', 'webPathPrefixInput'].forEach(id =>
+      document.getElementById(id).addEventListener('input', savePrefs));
+    document.getElementById('safeZoneToggle').addEventListener('change', savePrefs);
+    document.getElementById('toggleWallpaperBtn').addEventListener('click', savePrefs);
+    document.querySelectorAll('#androidMaskControls button').forEach(b => b.addEventListener('click', savePrefs));
+
+    /* =========================================================================
+       SAVED STYLE CHOICES
+       Kept in this browser's localStorage only (never sent anywhere). Only style
+       settings are stored, not images or slide text.
+       ========================================================================= */
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePrefs() {
+      if (!prefsReady) return;
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(currentPrefs()));
+      } catch (e) {
+        // Storage can be blocked (private mode, strict settings); the tool still works.
+      }
+    }
+
+    document.getElementById('resetStylesBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(PREFS_KEY); } catch (e) {}
+      location.reload();
+    });
+
     document.getElementById('loadSampleIconBtn').addEventListener('click', initSample);
+    applyPrefs(loadPrefs());
+    prefsReady = true;
     initSample();
-  </script>
   </script>
 </body>
 </html>
