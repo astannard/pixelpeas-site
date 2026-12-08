@@ -1,0 +1,343 @@
+/* =====================================================================
+   PixelPeas shared stylesheet
+   Used by every page: homepage, 404 and each tool. Tools keep their own
+   layout CSS but take colours, fonts and backgrounds from the tokens here.
+   ===================================================================== */
+
+/* ---------- Fonts (self-hosted) ---------- */
+@font-face {
+  font-family: 'Jersey10';
+  src: url('../fonts/Jersey_10/Jersey10-Regular.woff2') format('woff2'),
+       url('../fonts/Jersey_10/Jersey10-Regular.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jersey15';
+  src: url('../fonts/Jersey_15/Jersey15-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IndieFlower';
+  src: url('../fonts/Indie_Flower/IndieFlower-Regular.woff2') format('woff2'),
+       url('../fonts/Indie_Flower/IndieFlower-Regular.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lexend-Deca';
+  src: url('../fonts/Lexend_Deca/LexendDeca-VariableFont_wght.woff2') format('woff2'),
+       url('../fonts/Lexend_Deca/LexendDeca-VariableFont_wght.woff') format('woff');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Backgrounds */
+  --pp-bg: #0d1117;
+  --pp-panel: #161b22;
+  --pp-card: #1c232c;
+  --pp-input: #0d1117;
+  --pp-border: #30363d;
+
+  /* Brand greens */
+  --pp-green: #4eaf42;
+  --pp-lime: #a3e635;
+  --pp-green-dark: #2f6b28;
+  --pp-green-tint: rgba(163, 230, 53, 0.12);
+
+  /* Text */
+  --pp-text: #e2e8f0;
+  --pp-muted: #94a3b8;
+  --pp-dim: #64748b;
+  --pp-on-lime: #0d1117;
+
+  /* Status */
+  --pp-warn: #f59e0b;
+  --pp-danger: #ef4444;
+
+  /* Type */
+  --pp-font-body: 'Lexend-Deca', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pp-font-pixel: 'Jersey10', 'Jersey15', monospace;
+  --pp-font-hand: 'IndieFlower', cursive;
+  --pp-font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Chunky pixel shadow */
+  --pp-shadow: 6px 6px 0 #000;
+}
+
+/* ---------- Base ---------- */
+body {
+  margin: 0;
+  background-color: var(--pp-bg);
+  color: var(--pp-text);
+  font-family: var(--pp-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--pp-lime);
+}
+
+/* ---------- Shared components ---------- */
+
+/* Gradient pixel lettering used for the PIXEL PEAS wordmark */
+.neon {
+  font-family: var(--pp-font-pixel);
+  font-weight: normal;
+  background: linear-gradient(to bottom, var(--pp-lime) 0%, var(--pp-green) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(4px 4px 0 #000);
+}
+
+.pea-icon {
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 #000);
+}
+
+/* Chunky pixel border box */
+.pixel-box {
+  border: 4px solid var(--pp-green);
+  background: var(--pp-panel);
+  padding: 20px;
+  margin: 20px 0;
+  box-shadow:
+    5px 0 0 -1px var(--pp-bg),
+    -5px 0 0 -1px var(--pp-bg),
+    0 5px 0 -1px var(--pp-bg),
+    0 -5px 0 -1px var(--pp-bg),
+    5px 0 0 1px var(--pp-green),
+    -5px 0 0 1px var(--pp-green),
+    0 5px 0 1px var(--pp-green),
+    0 -5px 0 1px var(--pp-green);
+}
+
+/* Retro arcade button */
+.btn-pea {
+  background-color: var(--pp-lime);
+  color: var(--pp-on-lime);
+  padding: 10px 20px;
+  text-decoration: none;
+  font-weight: bold;
+  display: inline-block;
+  transition: transform 0.1s;
+  cursor: pointer;
+  border: none;
+  box-shadow: 4px 4px 0 var(--pp-green);
+}
+
+.btn-pea:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--pp-green);
+}
+
+/* Small site bar shown at the top of every tool */
+.site-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.site-bar__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.site-bar__home .pea-icon {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.site-bar__home .neon {
+  font-size: 2.6rem;
+  line-height: 1;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.site-bar__back {
+  font-size: 0.9rem;
+  color: var(--pp-muted);
+  text-decoration: none;
+}
+
+.site-bar__back:hover {
+  color: var(--pp-lime);
+}
+
+/* ===================================================================
+   Homepage and simple content pages (body.page)
+   =================================================================== */
+body.page {
+  font-size: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.page .container {
+  max-width: 800px;
+  width: 90%;
+  padding: 20px;
+  text-align: center;
+}
+
+.page h1,
+.page h2 {
+  font-family: var(--pp-font-pixel);
+  font-weight: normal;
+}
+
+.page h1 {
+  font-size: 8rem;
+  line-height: 1;
+  margin: 0.2em 0 0.15em;
+}
+
+.hero-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 30px;
+}
+
+.hero-mark .pea-icon {
+  width: 128px;
+  height: 128px;
+}
+
+.hero-mark h1 {
+  margin: 0;
+}
+
+.written {
+  font-family: var(--pp-font-hand);
+  font-size: 3em;
+  margin: 0.3em 0 0.6em;
+}
+
+.intro p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.section-heading {
+  font-size: 2.6rem;
+  color: var(--pp-lime);
+  text-align: left;
+  margin: 1.2em 0 0.4em;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  text-align: left;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--pp-panel);
+  border: 4px solid var(--pp-green);
+  padding: 18px;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--pp-shadow);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+a.tool-card:hover,
+a.tool-card:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #000;
+  outline: none;
+  border-color: var(--pp-lime);
+}
+
+.tool-card h3 {
+  font-family: var(--pp-font-pixel);
+  font-weight: normal;
+  font-size: 2rem;
+  line-height: 1;
+  margin: 0;
+  color: var(--pp-text);
+}
+
+.tool-card p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--pp-muted);
+  flex: 1;
+}
+
+.tool-tag {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--pp-lime);
+  color: var(--pp-on-lime);
+  padding: 2px 8px;
+}
+
+.tool-go {
+  font-weight: bold;
+  color: var(--pp-lime);
+}
+
+.tool-card--soon {
+  border-style: dashed;
+  border-color: var(--pp-border);
+  box-shadow: none;
+}
+
+.tool-card--soon .tool-tag {
+  background: var(--pp-border);
+  color: var(--pp-muted);
+}
+
+.also-by {
+  margin-top: 40px;
+  font-size: 1rem;
+  color: var(--pp-muted);
+}
+
+.page footer {
+  margin-top: 40px;
+  font-size: 0.9rem;
+  color: var(--pp-dim);
+}
+
+@media (max-width: 600px) {
+  .page h1 {
+    font-size: 4.5rem;
+  }
+
+  .hero-mark {
+    gap: 12px;
+  }
+
+  .hero-mark .pea-icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  .written {
+    font-size: 2em;
+  }
+}

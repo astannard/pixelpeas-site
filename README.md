@@ -6,12 +6,13 @@ Source for [pixelpeas.com](https://pixelpeas.com), a small hub of free tools tha
 
 - `index.html`: landing page listing the tools
 - `tools/<name>/index.html`: one self-contained page per tool, served at `pixelpeas.com/tools/<name>/`
-- `assets/`: shared CSS, fonts and favicon
+- `assets/css/site.css`: the one shared stylesheet. Colours, fonts and backgrounds live in the `--pp-*` tokens at the top; tools map their own variables onto them
+- `assets/`: fonts and favicon
 - `404.html`: shown by GitHub Pages for unknown URLs
 
 ## Adding a tool
 
-1. Put the tool in `tools/<name>/index.html`. Keep it self-contained (inline CSS/JS) and add a link back to `/`.
+1. Put the tool in `tools/<name>/index.html`. Link `/assets/css/site.css`, copy the `site-bar` nav from an existing tool, and use the `--pp-*` tokens for colours and fonts.
 2. Copy a `tool-card` block in `index.html` and point it at `/tools/<name>/`.
 
 No build step: open `index.html` through any static server (for example `python3 -m http.server`) to preview.

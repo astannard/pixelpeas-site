@@ -6,25 +6,27 @@
   <title>App Icon & Favicon Generator · PixelPeas</title>
   <meta name="description" content="Free, in-browser generator for iOS, Android and web app icons, favicons, PWA manifest and HTML head tags. Nothing is uploaded." />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
   <style>
+    /* Colours and fonts come from the shared site stylesheet (/assets/css/site.css). */
     :root {
-      --bg-deep: #090d16;
-      --bg-panel: #0f1623;
-      --bg-card: #131c2e;
-      --bg-input: #0b101b;
-      --border: #1e2d44;
-      --border-accent: #10b981;
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --emerald-dim: rgba(16, 185, 129, 0.14);
-      --lime: #a3e635;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg-deep: var(--pp-bg);
+      --bg-panel: var(--pp-panel);
+      --bg-card: var(--pp-card);
+      --bg-input: var(--pp-input);
+      --border: var(--pp-border);
+      --border-accent: var(--pp-green);
+      --emerald: var(--pp-green);
+      --emerald-bright: var(--pp-lime);
+      --emerald-dim: var(--pp-green-tint);
+      --lime: var(--pp-lime);
+      --text-main: var(--pp-text);
+      --text-muted: var(--pp-muted);
+      --text-dim: var(--pp-dim);
+      --warn: var(--pp-warn);
+      --danger: var(--pp-danger);
+      --mono: var(--pp-font-code);
+      --sans: var(--pp-font-body);
     }
 
     * {
@@ -35,8 +37,6 @@
 
     body {
       background-color: var(--bg-deep);
-      background-image: radial-gradient(rgba(16, 185, 129, 0.15) 1px, transparent 1px);
-      background-size: 20px 20px;
       color: var(--text-main);
       font-family: var(--sans);
       line-height: 1.5;
@@ -79,7 +79,7 @@
       font-size: 1.2rem;
       letter-spacing: 0.08em;
       color: var(--emerald-bright);
-      text-shadow: 2px 2px 0px #064e3b;
+      text-shadow: 2px 2px 0px #1f4a1a;
       text-transform: uppercase;
     }
 
@@ -87,19 +87,6 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       font-family: var(--mono);
-    }
-
-    .back-link {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      display: inline-block;
-      margin-bottom: 10px;
-    }
-
-    .back-link:hover {
-      color: var(--emerald-bright);
     }
 
     .dropzone:focus-visible, button:focus-visible {
@@ -145,7 +132,7 @@
 
     button:hover {
       border-color: var(--emerald);
-      background: #182338;
+      background: #222a35;
     }
 
     button:active {
@@ -154,13 +141,13 @@
 
     .btn-primary {
       background: var(--emerald);
-      color: #041e15;
+      color: var(--pp-on-lime);
       border: 2px solid var(--emerald-bright);
       font-weight: 800;
       font-family: var(--mono);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      box-shadow: 0 4px 0 #065f46;
+      box-shadow: 0 4px 0 var(--pp-green-dark);
     }
 
     .btn-primary:hover {
@@ -169,7 +156,7 @@
 
     .btn-primary:active {
       transform: translateY(2px);
-      box-shadow: 0 2px 0 #065f46;
+      box-shadow: 0 2px 0 var(--pp-green-dark);
     }
 
     .btn-sm {
@@ -186,7 +173,7 @@
 
     .btn-copy.copied {
       background: var(--emerald);
-      color: #041e15;
+      color: var(--pp-on-lime);
     }
 
     /* Navigation Tabs */
@@ -213,7 +200,7 @@
       background: var(--emerald-dim);
       color: var(--emerald-bright);
       border-color: var(--emerald);
-      box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 15px rgba(78, 175, 66, 0.2);
     }
 
     /* Grid Layout */
@@ -239,7 +226,7 @@
     }
 
     .panel-accent {
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: rgba(78, 175, 66, 0.45);
     }
 
     .section-title {
@@ -260,7 +247,7 @@
 
     /* Dropzone */
     .dropzone {
-      border: 2px dashed #2b4263;
+      border: 2px dashed var(--pp-border);
       background: var(--bg-input);
       border-radius: 10px;
       padding: 14px;
@@ -272,7 +259,7 @@
 
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--emerald-bright);
-      background: rgba(16, 185, 129, 0.08);
+      background: rgba(78, 175, 66, 0.08);
     }
 
     /* Interactive Master Canvas Box */
@@ -296,13 +283,13 @@
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
-      border: 2px solid #2b4263;
+      border: 2px solid var(--pp-border);
       cursor: grab;
       touch-action: none;
-      background-image: linear-gradient(45deg, #162032 25%, transparent 25%),
-        linear-gradient(-45deg, #162032 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #162032 75%),
-        linear-gradient(-45deg, transparent 75%, #162032 75%);
+      background-image: linear-gradient(45deg, #1c232c 25%, transparent 25%),
+        linear-gradient(-45deg, #1c232c 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1c232c 75%),
+        linear-gradient(-45deg, transparent 75%, #1c232c 75%);
       background-size: 16px 16px;
       background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
@@ -440,9 +427,9 @@
     }
 
     .status-pass {
-      background: rgba(16, 185, 129, 0.16);
+      background: rgba(78, 175, 66, 0.16);
       color: var(--emerald-bright);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(78, 175, 66, 0.4);
     }
 
     .status-warn {
@@ -490,7 +477,7 @@
     }
 
     .ios-wallpaper.dark {
-      background: linear-gradient(135deg, #0f172a, #1e1b4b, #064e3b);
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #1f4a1a);
     }
 
     .ios-wallpaper.light {
@@ -562,13 +549,13 @@
 
     .mask-btns button.active {
       background: var(--emerald);
-      color: #041e15;
+      color: var(--pp-on-lime);
       border-color: var(--emerald-bright);
     }
 
     /* Browser Tab Mockup */
     .browser-bar {
-      background: #090d16;
+      background: #0d1117;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
@@ -618,14 +605,14 @@
 
     /* HTML Snippet Code Box */
     .code-snippet-box {
-      background: #070a12;
+      background: var(--pp-bg);
       border: 1px solid #1e2d44;
       border-radius: 8px;
       padding: 10px 12px;
       font-family: var(--mono);
       font-size: 0.72rem;
       line-height: 1.45;
-      color: #a7f3d0;
+      color: #d9f99d;
       overflow-x: auto;
       white-space: pre;
       max-height: 220px;
@@ -708,37 +695,102 @@
     .tool-crosslink a {
       color: var(--emerald-bright);
     }
+
+    /* ---------- PixelPeas site theme (matches the homepage) ---------- */
+    header, .panel, .preview-card, .validator-box, .canvas-stage, .screenshot-preview-wrap,
+    .dropzone, .browser-bar, .browser-tab, .code-snippet-box, .badge-pill, .status-pill,
+    .dim-tag, input[type="text"], select, button, .btn {
+      border-radius: 0;
+    }
+
+    header {
+      background: var(--pp-panel);
+      border: 2px solid var(--pp-border);
+      box-shadow: var(--pp-shadow);
+    }
+
+    .panel {
+      box-shadow: var(--pp-shadow);
+    }
+
+    .panel-accent {
+      border-color: var(--pp-green);
+    }
+
+    .tool-title {
+      font-family: var(--pp-font-pixel);
+      font-weight: normal;
+      font-size: 2.4rem;
+      line-height: 1;
+      margin: 0 0 4px;
+      color: var(--pp-text);
+    }
+
+    .brand-sub, .badge-pill, footer {
+      font-family: var(--pp-font-body);
+    }
+
+    .section-title, .tab-btn, .preview-label {
+      font-family: var(--pp-font-pixel);
+      font-weight: normal;
+      letter-spacing: 0.04em;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      line-height: 1.1;
+      color: var(--pp-lime);
+    }
+
+    .tab-btn {
+      font-size: 1.3rem;
+    }
+
+    .preview-label {
+      font-size: 1.2rem;
+    }
+
+    .btn-primary {
+      background: var(--pp-lime);
+      color: var(--pp-on-lime);
+      border: none;
+      box-shadow: 4px 4px 0 var(--pp-green);
+      font-family: var(--pp-font-pixel);
+      font-weight: normal;
+      font-size: 1.6rem !important;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-primary:hover {
+      background: #b6f04a;
+    }
+
+    .btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--pp-green);
+    }
+
+    @media (max-width: 600px) {
+      .site-bar__home .neon { font-size: 2rem; }
+      .tool-title { font-size: 1.9rem; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <a class="back-link" href="/">&larr; All PixelPeas tools</a>
+    <nav class="site-bar">
+      <a class="site-bar__home" href="/" aria-label="PixelPeas home">
+        <img class="pea-icon" src="/assets/favicon.svg" alt="" width="44" height="44" />
+        <span class="neon">PIXEL PEAS</span>
+      </a>
+      <a class="site-bar__back" href="/">&larr; All tools</a>
+    </nav>
     <!-- Header -->
     <header>
       <div class="brand">
-        <!-- PixelPeas Pixel-Art Pea Pod SVG -->
-        <svg width="42" height="42" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-          <rect x="11" y="2" width="2" height="1" fill="#059669"/>
-          <rect x="9" y="3" width="3" height="1" fill="#10b981"/>
-          <rect x="7" y="4" width="5" height="1" fill="#10b981"/>
-          <rect x="5" y="5" width="7" height="1" fill="#10b981"/>
-          <rect x="4" y="6" width="8" height="1" fill="#059669"/>
-          <rect x="3" y="7" width="8" height="1" fill="#059669"/>
-          <rect x="2" y="8" width="8" height="2" fill="#047857"/>
-          <rect x="2" y="10" width="7" height="1" fill="#047857"/>
-          <rect x="2" y="11" width="5" height="1" fill="#065f46"/>
-          <rect x="3" y="12" width="3" height="1" fill="#065f46"/>
-          <!-- Three Glowing Lime Peas -->
-          <rect x="9" y="5" width="2" height="2" fill="#a3e635"/>
-          <rect x="9" y="5" width="1" height="1" fill="#ecfccb"/>
-          <rect x="6" y="7" width="2" height="2" fill="#a3e635"/>
-          <rect x="6" y="7" width="1" height="1" fill="#ecfccb"/>
-          <rect x="3" y="9" width="2" height="2" fill="#a3e635"/>
-          <rect x="3" y="9" width="1" height="1" fill="#ecfccb"/>
-        </svg>
         <div>
-          <div class="brand-title">PIXEL PEAS</div>
-          <div class="brand-sub">App Icon &amp; Favicon Generator • pixelpeas.com</div>
+          <h1 class="tool-title">App Icon &amp; Favicon Generator</h1>
+          <div class="brand-sub">One image in, every iOS, Android and web icon out.</div>
         </div>
       </div>
       <div class="header-actions">
@@ -807,8 +859,8 @@
             <div style="font-size: 0.72rem; color: var(--text-dim);">Fills transparent areas &amp; sets browser theme-color</div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="control-val" id="bgHexText">#090D16</span>
-            <input type="color" id="bgColorPicker" value="#090d16" />
+            <span class="control-val" id="bgHexText">#0D1117</span>
+            <input type="color" id="bgColorPicker" value="#0d1117" />
           </div>
         </div>
 
@@ -893,7 +945,7 @@
             <div class="traffic-dots">
               <span style="background: #ef4444;"></span>
               <span style="background: #f59e0b;"></span>
-              <span style="background: #10b981;"></span>
+              <span style="background: #4eaf42;"></span>
             </div>
             <div class="browser-tab">
               <img id="previewFavicon" alt="Favicon" />
@@ -1053,7 +1105,7 @@
       zoom: 1.0,
       panX: 0,
       panY: 0,
-      bgColor: '#090d16',
+      bgColor: '#0d1117',
       wallpaperDark: true,
       webAppTitle: 'My App',
       webPathPrefix: '/'
@@ -1144,13 +1196,13 @@
       const ctx = c.getContext('2d');
 
       const grad = ctx.createRadialGradient(320, 280, 60, 512, 512, 760);
-      grad.addColorStop(0, '#065f46');
+      grad.addColorStop(0, '#24521f');
       grad.addColorStop(0.55, '#0b192c');
       grad.addColorStop(1, '#070b14');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 1024);
 
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.08)';
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.08)';
       for (let x = 0; x < 1024; x += 64) {
         for (let y = 0; y < 1024; y += 64) {
           ctx.fillRect(x + 28, y + 28, 8, 8);
@@ -1161,17 +1213,17 @@
       const ox = 128;
       const oy = 128;
       const pixels = [
-        [11,2,'#059669'],[12,2,'#059669'],
-        [9,3,'#10b981'],[10,3,'#10b981'],[11,3,'#10b981'],
-        [7,4,'#10b981'],[8,4,'#10b981'],[9,4,'#10b981'],[10,4,'#10b981'],[11,4,'#10b981'],
-        [5,5,'#10b981'],[6,5,'#10b981'],[7,5,'#10b981'],[8,5,'#10b981'],[9,5,'#a3e635'],[10,5,'#a3e635'],[11,5,'#10b981'],
-        [4,6,'#059669'],[5,6,'#059669'],[6,6,'#059669'],[7,6,'#059669'],[8,6,'#059669'],[9,6,'#a3e635'],[10,6,'#a3e635'],[11,6,'#059669'],
-        [3,7,'#059669'],[4,7,'#059669'],[5,7,'#059669'],[6,7,'#a3e635'],[7,7,'#a3e635'],[8,7,'#059669'],[9,7,'#059669'],[10,7,'#059669'],
-        [2,8,'#047857'],[3,8,'#047857'],[4,8,'#047857'],[5,8,'#047857'],[6,8,'#a3e635'],[7,8,'#a3e635'],[8,8,'#047857'],[9,8,'#047857'],
-        [2,9,'#047857'],[3,9,'#a3e635'],[4,9,'#a3e635'],[5,9,'#047857'],[6,9,'#047857'],[7,9,'#047857'],[8,9,'#047857'],[9,9,'#047857'],
-        [2,10,'#047857'],[3,10,'#a3e635'],[4,10,'#a3e635'],[5,10,'#047857'],[6,10,'#047857'],[7,10,'#047857'],[8,10,'#047857'],
-        [2,11,'#065f46'],[3,11,'#065f46'],[4,11,'#065f46'],[5,11,'#065f46'],[6,11,'#065f46'],
-        [3,12,'#065f46'],[4,12,'#065f46'],[5,12,'#065f46'],
+        [11,2,'#3d9135'],[12,2,'#3d9135'],
+        [9,3,'#4eaf42'],[10,3,'#4eaf42'],[11,3,'#4eaf42'],
+        [7,4,'#4eaf42'],[8,4,'#4eaf42'],[9,4,'#4eaf42'],[10,4,'#4eaf42'],[11,4,'#4eaf42'],
+        [5,5,'#4eaf42'],[6,5,'#4eaf42'],[7,5,'#4eaf42'],[8,5,'#4eaf42'],[9,5,'#a3e635'],[10,5,'#a3e635'],[11,5,'#4eaf42'],
+        [4,6,'#3d9135'],[5,6,'#3d9135'],[6,6,'#3d9135'],[7,6,'#3d9135'],[8,6,'#3d9135'],[9,6,'#a3e635'],[10,6,'#a3e635'],[11,6,'#3d9135'],
+        [3,7,'#3d9135'],[4,7,'#3d9135'],[5,7,'#3d9135'],[6,7,'#a3e635'],[7,7,'#a3e635'],[8,7,'#3d9135'],[9,7,'#3d9135'],[10,7,'#3d9135'],
+        [2,8,'#2f6b28'],[3,8,'#2f6b28'],[4,8,'#2f6b28'],[5,8,'#2f6b28'],[6,8,'#a3e635'],[7,8,'#a3e635'],[8,8,'#2f6b28'],[9,8,'#2f6b28'],
+        [2,9,'#2f6b28'],[3,9,'#a3e635'],[4,9,'#a3e635'],[5,9,'#2f6b28'],[6,9,'#2f6b28'],[7,9,'#2f6b28'],[8,9,'#2f6b28'],[9,9,'#2f6b28'],
+        [2,10,'#2f6b28'],[3,10,'#a3e635'],[4,10,'#a3e635'],[5,10,'#2f6b28'],[6,10,'#2f6b28'],[7,10,'#2f6b28'],[8,10,'#2f6b28'],
+        [2,11,'#24521f'],[3,11,'#24521f'],[4,11,'#24521f'],[5,11,'#24521f'],[6,11,'#24521f'],
+        [3,12,'#24521f'],[4,12,'#24521f'],[5,12,'#24521f'],
         [9,5,'#ecfccb'],[6,7,'#ecfccb'],[3,9,'#ecfccb']
       ];
 
