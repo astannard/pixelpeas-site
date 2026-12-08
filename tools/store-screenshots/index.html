@@ -1094,6 +1094,7 @@
             <span>Size</span>
             <input type="range" id="headSizeSlider" min="50" max="200" step="5" value="100" aria-label="Headline size" />
             <span class="control-val" id="headSizeVal">100%</span>
+            <input type="color" id="headColorPicker" value="#ffffff" aria-label="Headline colour" title="Headline colour (follows the theme until you change it)" />
           </div>
         </div>
 
@@ -1104,6 +1105,7 @@
             <span>Size</span>
             <input type="range" id="subSizeSlider" min="50" max="200" step="5" value="100" aria-label="Subheadline size" />
             <span class="control-val" id="subSizeVal">100%</span>
+            <input type="color" id="subColorPicker" value="#cbd5e1" aria-label="Subheadline colour" title="Subheadline colour (follows the theme until you change it)" />
           </div>
         </div>
 
@@ -1302,6 +1304,8 @@
       font: 'system',
       headSize: 100,
       subSize: 100,
+      headColor: null, // null = follow the theme
+      subColor: null,
       fontForSub: false
     };
 
@@ -1662,7 +1666,18 @@
         b.setAttribute('aria-checked', String(b.dataset.theme === id)));
       document.getElementById('themeNameText').textContent = id === 'custom' ? 'Custom' : THEMES[id].name;
       document.getElementById('customThemePanel').classList.toggle('hidden-panel', id !== 'custom');
+      if (prefsReady) {
+        // A new theme brings its own text colours.
+        state.headColor = null;
+        state.subColor = null;
+      }
       refreshScreenshotUI();
+    }
+
+    function syncTextColorPickers() {
+      const t = themeColors(resolveTheme(state.theme));
+      document.getElementById('headColorPicker').value = state.headColor || t.text;
+      document.getElementById('subColorPicker').value = state.subColor || t.sub;
     }
 
     // Once the custom swatch is in use, it shows the user's own colours.
@@ -1707,7 +1722,8 @@
       const ctx = canvas.getContext('2d');
       const bezel = document.getElementById('bezelSelect').value;
       const theme = resolveTheme(state.theme);
-      const colors = themeColors(theme);
+      const themeCols = themeColors(theme);
+      const colors = { text: state.headColor || themeCols.text, sub: state.subColor || themeCols.sub };
       const headFont = FONT_BY_ID[state.font] || FONTS[0];
       const subFont = state.fontForSub ? headFont : FONTS[0];
       const headWeight = headFont.id === 'system' ? 800 : headFont.weight;
@@ -1835,6 +1851,7 @@
       const previewCanvas = document.getElementById('screenshotPreviewCanvas');
       const scale = 460 / Math.max(w, h);
       renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale));
+      syncTextColorPickers();
       savePrefs();
     }
 
@@ -2018,6 +2035,8 @@
         fontForSub: state.fontForSub,
         headSize: state.headSize,
         subSize: state.subSize,
+        headColor: state.headColor,
+        subColor: state.subColor,
         bezel: document.getElementById('bezelSelect').value,
         preset: document.getElementById('devicePresetSelect').value
       };
@@ -2050,6 +2069,9 @@
           document.getElementById(slider).value = state[key];
           document.getElementById(label).textContent = `${state[key]}%`;
         }
+      }
+      for (const key of ['headColor', 'subColor']) {
+        if (/^#[0-9a-f]{6}$/i.test(p[key] || '')) state[key] = p[key];
       }
       if (typeof p.fontForSub === 'boolean') {
         state.fontForSub = p.fontForSub;
@@ -2086,6 +2108,9 @@
 
     const savedPrefs = loadPrefs();
     applyPrefs(savedPrefs);
+    document.getElementById('headColorPicker').addEventListener('input', (e) => { state.headColor = e.target.value; refreshScreenshotUI(); });
+    document.getElementById('subColorPicker').addEventListener('input', (e) => { state.subColor = e.target.value; refreshScreenshotUI(); });
+
     buildFontPicker();
     selectFont(FONT_BY_ID[savedPrefs.font] ? savedPrefs.font : 'system');
     buildThemeSwatches();
