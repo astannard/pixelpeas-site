@@ -1009,6 +1009,17 @@
       background: var(--pp-green-tint);
       color: var(--pp-lime);
     }
+
+    .prefs-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -1157,6 +1168,10 @@
         <button id="downloadScreensZipBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem; margin-top: 16px;">
           Download All Store Screenshots (.ZIP)
         </button>
+        <div class="prefs-note">
+          <span>Your style choices are saved in this browser only.</span>
+          <button id="resetStylesBtn" class="btn-sm" type="button">Reset styles</button>
+        </div>
       </div>
     </div>
 
@@ -1653,6 +1668,7 @@
     // Once the custom swatch is in use, it shows the user's own colours.
     function updateCustomSwatch() {
       const b = document.querySelector('#themeSwatches [data-theme="custom"]');
+      if (!b) return;
       b.style.background = themeCss(resolveTheme('custom'));
     }
 
@@ -1819,6 +1835,7 @@
       const previewCanvas = document.getElementById('screenshotPreviewCanvas');
       const scale = 460 / Math.max(w, h);
       renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale));
+      savePrefs();
     }
 
     async function exportAllScreenshotsZip() {
@@ -1990,10 +2007,92 @@
       });
     });
 
+    const PREFS_KEY = 'pixelpeas:store-screenshots:styles:v1';
+    let prefsReady = false;
+
+    function currentPrefs() {
+      return {
+        theme: state.theme,
+        custom: { mode: customTheme.mode, a: customTheme.a, b: customTheme.b, angle: customTheme.angle },
+        font: state.font,
+        fontForSub: state.fontForSub,
+        headSize: state.headSize,
+        subSize: state.subSize,
+        bezel: document.getElementById('bezelSelect').value,
+        preset: document.getElementById('devicePresetSelect').value
+      };
+    }
+
+    function applyPrefs(p) {
+      const setSelect = (id, v) => {
+        const el = document.getElementById(id);
+        if (v && [...el.options].some(o => o.value === v)) el.value = v;
+      };
+      setSelect('bezelSelect', p.bezel);
+      setSelect('devicePresetSelect', p.preset);
+      if (p.custom) {
+        const c = p.custom;
+        if (/^#[0-9a-f]{6}$/i.test(c.a)) customTheme.a = c.a;
+        if (/^#[0-9a-f]{6}$/i.test(c.b)) customTheme.b = c.b;
+        if (Number.isFinite(c.angle)) customTheme.angle = c.angle;
+        if (c.mode === 'solid' || c.mode === 'gradient') customTheme.mode = c.mode;
+        document.getElementById('customColorA').value = customTheme.a;
+        document.getElementById('customColorB').value = customTheme.b;
+        document.getElementById('customAngle').value = customTheme.angle;
+        document.getElementById('customAngleVal').textContent = `${customTheme.angle}°`;
+        const radio = document.querySelector(`input[name="customMode"][value="${customTheme.mode}"]`);
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+      }
+      for (const [key, slider, label] of [['headSize', 'headSizeSlider', 'headSizeVal'], ['subSize', 'subSizeSlider', 'subSizeVal']]) {
+        if (Number.isFinite(p[key])) {
+          state[key] = Math.min(200, Math.max(50, p[key]));
+          document.getElementById(slider).value = state[key];
+          document.getElementById(label).textContent = `${state[key]}%`;
+        }
+      }
+      if (typeof p.fontForSub === 'boolean') {
+        state.fontForSub = p.fontForSub;
+        document.getElementById('fontForSubToggle').checked = p.fontForSub;
+      }
+    }
+
+    /* =========================================================================
+       SAVED STYLE CHOICES
+       Kept in this browser's localStorage only (never sent anywhere). Only style
+       settings are stored, not images or slide text.
+       ========================================================================= */
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePrefs() {
+      if (!prefsReady) return;
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(currentPrefs()));
+      } catch (e) {
+        // Storage can be blocked (private mode, strict settings); the tool still works.
+      }
+    }
+
+    document.getElementById('resetStylesBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(PREFS_KEY); } catch (e) {}
+      location.reload();
+    });
+
+    const savedPrefs = loadPrefs();
+    applyPrefs(savedPrefs);
     buildFontPicker();
-    selectFont('system');
+    selectFont(FONT_BY_ID[savedPrefs.font] ? savedPrefs.font : 'system');
     buildThemeSwatches();
-    selectTheme('peapod');
+    if (savedPrefs.custom) updateCustomSwatch();
+    selectTheme(savedPrefs.theme === 'custom' || THEMES[savedPrefs.theme] ? savedPrefs.theme : 'peapod');
+    prefsReady = true;
+    savePrefs();
     initSample();
   </script>
 </body>
