@@ -2,25 +2,56 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <title>PixelPeas | The Pod</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelPeas | Free little tools</title>
+    <meta name="description" content="Free, useful little tools that run in your browser. No sign-up, no uploads.">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
 
     <div class="container">
         <header>
             <h1 class="neon">PIXEL PEAS</h1>
-            <p class="written">Level up your game.</p>
+            <p class="written">Free little tools, grown in the pod.</p>
         </header>
 
-        <main class="pixel-box">
-            <h2>System Update</h2>
-            <p>Our pea-powered servers are currently growing. Check back soon for indie games, pixel art tutorials, and more!</p>
-            <a href="#" class="btn-pea">JOIN THE POD</a>
+        <main>
+            <section class="pixel-box intro">
+                <p>Handy things I've built or found useful, shared for anyone to use. Everything runs in your browser: no sign-up, and your files never leave your device.</p>
+            </section>
+
+            <h2 class="section-heading">Tools</h2>
+
+            <!--
+              To add a tool: put it in /tools/<name>/index.html and copy one of the
+              <a class="tool-card"> blocks below.
+            -->
+            <div class="tool-grid">
+                <a class="tool-card" href="/tools/icon-studio/">
+                    <span class="tool-tag">Apps</span>
+                    <h3>App Icon &amp; Screenshot Studio</h3>
+                    <p>Turn one image into a full iOS, Android and web icon pack with favicons and HTML tags, and frame screenshots for the App Store and Google Play.</p>
+                    <span class="tool-go">Open tool &rarr;</span>
+                </a>
+
+                <div class="tool-card tool-card--soon" aria-hidden="true">
+                    <span class="tool-tag">Soon</span>
+                    <h3>More on the way</h3>
+                    <p>New tools get added here as they're ready.</p>
+                </div>
+            </div>
+
+            <!--
+              Video tool link: fill in the name and URL, then remove these comment markers.
+            <section class="also-by">
+                <p>Also by me: <a href="VIDEO_TOOL_URL">VIDEO_TOOL_NAME</a>, a short description of what it does.</p>
+            </section>
+            -->
         </main>
 
         <footer>
-            <p>&copy; 2026 PixelPeas.com - All Pixels Reserved.</p>
+            <p>&copy; 2026 PixelPeas.com</p>
         </footer>
     </div>
 

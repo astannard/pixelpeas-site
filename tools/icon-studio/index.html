@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PixelPeas — App Icon & Store Asset Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Icon & Store Screenshot Studio · PixelPeas</title>
+  <meta name="description" content="Free, in-browser generator for iOS, Android and web app icons, favicons and App Store / Google Play screenshots. Nothing is uploaded." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg-deep: #090d16;
@@ -85,6 +87,24 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       font-family: var(--mono);
+    }
+
+    .back-link {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .back-link:hover {
+      color: var(--emerald-bright);
+    }
+
+    .dropzone:focus-visible, button:focus-visible {
+      outline: 2px solid var(--emerald-bright);
+      outline-offset: 2px;
     }
 
     .header-actions {
@@ -299,7 +319,7 @@
 
     .safe-zone-ring {
       position: absolute;
-      inset: 17%;
+      inset: 4%;
       border: 2px dashed rgba(255, 255, 255, 0.75);
       border-radius: 50%;
       pointer-events: none;
@@ -682,6 +702,7 @@
 </head>
 <body>
   <div class="container">
+    <a class="back-link" href="/">&larr; All PixelPeas tools</a>
     <!-- Header -->
     <header>
       <div class="brand">
@@ -711,7 +732,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <span class="badge-pill">100% Client-Side • Offline Ready</span>
+        <span class="badge-pill">Runs in your browser • Nothing uploaded</span>
         <button id="loadSampleIconBtn" class="btn-sm">Load Sample Icon</button>
       </div>
     </header>
@@ -729,7 +750,7 @@
         <div class="section-title">1. Source Artwork &amp; Compatibility</div>
         <div class="section-sub">Upload a PNG, JPG, WebP, or SVG (1024×1024 px recommended). Drag canvas to pan.</div>
 
-        <div class="dropzone" id="iconDropzone">
+        <div class="dropzone" id="iconDropzone" tabindex="0" role="button" aria-label="Choose master icon image">
           <div style="font-weight: 700; color: var(--emerald-bright); margin-bottom: 3px;">Click or Drop Master Icon File</div>
           <div style="font-size: 0.76rem; color: var(--text-muted);" id="fileMetaText">Loaded: PixelPeas Sample (1024×1024 px)</div>
           <input type="file" id="iconFileInput" accept="image/*" class="hidden" />
@@ -788,7 +809,7 @@
 
         <label class="checkbox-row">
           <input type="checkbox" id="safeZoneToggle" checked />
-          <span>Show Android 66% Adaptive Safe-Zone Guide</span>
+          <span>Show Android launcher safe zone (keep key artwork inside the circle)</span>
         </label>
 
         <!-- Compatibility Validator -->
@@ -842,7 +863,7 @@
         <div class="preview-card">
           <div class="preview-header">
             <span class="preview-label">Android Adaptive Launcher</span>
-            <span class="badge-pill">108dp Full-Bleed</span>
+            <span class="badge-pill">Adaptive icon mask</span>
           </div>
           <div class="android-stage">
             <div class="android-icon-box mask-circle" id="androidMaskBox">
@@ -871,14 +892,14 @@
             </div>
             <div class="browser-tab">
               <img id="previewFavicon" alt="Favicon" />
-              <span>PixelPeas — App Store Ready</span>
+              <span id="previewTabTitle">My App</span>
             </div>
           </div>
 
           <div class="control-row" style="margin-bottom: 8px; gap: 8px;">
             <div style="flex: 1;">
               <label style="font-size: 0.72rem; color: var(--text-dim); display: block; margin-bottom: 3px;">Web App / Bookmark Title</label>
-              <input type="text" id="webAppTitleInput" value="PixelPeas" style="padding: 6px 9px; font-size: 0.78rem;" />
+              <input type="text" id="webAppTitleInput" value="My App" style="padding: 6px 9px; font-size: 0.78rem;" />
             </div>
             <div style="flex: 1;">
               <label style="font-size: 0.72rem; color: var(--text-dim); display: block; margin-bottom: 3px;">Icon Folder Path</label>
@@ -906,9 +927,9 @@
         <div class="section-title">1. Store Screenshot Framing</div>
         <div class="section-sub">Batch-frame raw app screenshots into App Store &amp; Google Play promotional cards.</div>
 
-        <div class="dropzone" id="screenDropzone">
+        <div class="dropzone" id="screenDropzone" tabindex="0" role="button" aria-label="Choose app screenshots">
           <div style="font-weight: 700; color: var(--emerald-bright); margin-bottom: 3px;">Upload App Screenshots (1 or more)</div>
-          <div style="font-size: 0.76rem; color: var(--text-muted);">Select multiple PNG/JPG screenshots to batch-generate slides</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted);">Click or drop several PNG/JPG screenshots to batch-generate slides</div>
           <input type="file" id="screenFileInput" accept="image/*" multiple class="hidden" />
         </div>
 
@@ -978,7 +999,7 @@
     </div>
 
     <footer>
-      PIXELPEAS.COM • ZERO-SERVER CLIENT-SIDE ASSET GENERATOR
+      <a href="/" style="color: inherit;">PIXELPEAS.COM</a> • YOUR IMAGES NEVER LEAVE YOUR DEVICE
     </footer>
   </div>
 
@@ -1094,12 +1115,13 @@
       naturalW: 1024,
       naturalH: 1024,
       hasAlpha: false,
+      isVector: false,
       zoom: 1.0,
       panX: 0,
       panY: 0,
       bgColor: '#090d16',
       wallpaperDark: true,
-      webAppTitle: 'PixelPeas',
+      webAppTitle: 'My App',
       webPathPrefix: '/',
       slides: [
         {
@@ -1244,7 +1266,11 @@
     /* =========================================================================
        ICON RENDERING & VALIDATION
        ========================================================================= */
-    function renderIconToCanvas(targetCanvas, flattenBg = true) {
+    // contentScale < 1 draws the artwork into a centred box that is that fraction of the canvas.
+    // Android adaptive layers are 108dp but only the inner 72dp is visible (2/3), and PWA
+    // maskable icons keep their safe area in the inner 80%, so those exports use a smaller box
+    // to look the same on a device as the master preview does here.
+    function renderIconToCanvas(targetCanvas, flattenBg = true, contentScale = 1) {
       const size = targetCanvas.width;
       const ctx = targetCanvas.getContext('2d');
       ctx.clearRect(0, 0, size, size);
@@ -1256,18 +1282,26 @@
 
       if (!state.sourceImg) return;
 
+      const box = size * contentScale;
+      const boxX = (size - box) / 2;
+
       const iw = state.naturalW;
       const ih = state.naturalH;
-      const baseScale = Math.max(size / iw, size / ih);
+      const baseScale = Math.max(box / iw, box / ih);
       const drawW = iw * baseScale * state.zoom;
       const drawH = ih * baseScale * state.zoom;
 
-      const offsetX = (size - drawW) / 2 + (state.panX / 100) * size;
-      const offsetY = (size - drawH) / 2 + (state.panY / 100) * size;
+      const offsetX = boxX + (box - drawW) / 2 + (state.panX / 100) * box;
+      const offsetY = boxX + (box - drawH) / 2 + (state.panY / 100) * box;
 
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(boxX, boxX, box, box);
+      ctx.clip();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(state.sourceImg, offsetX, offsetY, drawW, drawH);
+      ctx.restore();
     }
 
     function detectTransparency(img) {
@@ -1292,7 +1326,11 @@
       const resText = document.getElementById('valResText');
       const resBadge = document.getElementById('valResBadge');
       resText.textContent = `Resolution: ${w} × ${h} px`;
-      if (w >= 1024 && h >= 1024) {
+      if (state.isVector) {
+        resText.textContent = 'Resolution: vector (SVG), scales cleanly';
+        resBadge.textContent = 'PASSED';
+        resBadge.className = 'status-pill status-pass';
+      } else if (w >= 1024 && h >= 1024) {
         resBadge.textContent = 'PASSED';
         resBadge.className = 'status-pill status-pass';
       } else {
@@ -1345,6 +1383,7 @@
         img.onload = () => {
           state.sourceImg = img;
           state.fileName = file.name;
+          state.isVector = file.type === 'image/svg+xml';
           state.naturalW = img.naturalWidth || 1024;
           state.naturalH = img.naturalHeight || 1024;
           state.hasAlpha = detectTransparency(img);
@@ -1355,6 +1394,7 @@
           updateValidatorUI();
           refreshAllIconPreviews();
         };
+        img.onerror = () => alert('Sorry, that file could not be read as an image.');
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
@@ -1383,12 +1423,81 @@
       return arr;
     }
 
-    function renderSizedPng(px, flattenBg = true) {
+    function pngChunk(type, data) {
+      const typeBytes = new TextEncoder().encode(type);
+      const out = new Uint8Array(12 + data.length);
+      const v = new DataView(out.buffer);
+      v.setUint32(0, data.length);
+      out.set(typeBytes, 4);
+      out.set(data, 8);
+      v.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+      return out;
+    }
+
+    async function zlibDeflate(bytes) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    // Encodes a canvas as a 24-bit RGB PNG (no alpha channel). Falls back to the browser's
+    // RGBA PNG on very old browsers without CompressionStream.
+    async function canvasToOpaquePng(canvas) {
+      if (typeof CompressionStream === 'undefined') return canvasToUint8Array(canvas);
+      const w = canvas.width;
+      const h = canvas.height;
+      const rgba = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const raw = new Uint8Array((w * 3 + 1) * h);
+      let o = 0;
+      for (let y = 0; y < h; y++) {
+        raw[o++] = 0; // filter: none
+        let i = y * w * 4;
+        for (let x = 0; x < w; x++, i += 4) {
+          raw[o++] = rgba[i];
+          raw[o++] = rgba[i + 1];
+          raw[o++] = rgba[i + 2];
+        }
+      }
+      const ihdr = new Uint8Array(13);
+      const iv = new DataView(ihdr.buffer);
+      iv.setUint32(0, w);
+      iv.setUint32(4, h);
+      ihdr[8] = 8;  // bit depth
+      ihdr[9] = 2;  // colour type: truecolour, no alpha
+      const parts = [
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        pngChunk('IHDR', ihdr),
+        pngChunk('IDAT', await zlibDeflate(raw)),
+        pngChunk('IEND', new Uint8Array(0))
+      ];
+      const total = parts.reduce((n, p) => n + p.length, 0);
+      const png = new Uint8Array(total);
+      let off = 0;
+      for (const p of parts) { png.set(p, off); off += p.length; }
+      return png;
+    }
+
+    async function renderSizedPng(px, flattenBg = true, contentScale = 1) {
       const c = document.createElement('canvas');
       c.width = px;
       c.height = px;
-      renderIconToCanvas(c, flattenBg);
-      return canvasToUint8Array(c);
+      renderIconToCanvas(c, flattenBg, contentScale);
+      return flattenBg ? canvasToOpaquePng(c) : canvasToUint8Array(c);
+    }
+
+    async function withBusyButton(btnId, busyLabel, task) {
+      const btn = document.getElementById(btnId);
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = busyLabel;
+      try {
+        await task();
+      } catch (err) {
+        console.error(err);
+        alert('Sorry, the export failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
     }
 
     function buildSinglePngIco(pngBytes, size = 32) {
@@ -1412,7 +1521,7 @@
       return out;
     }
 
-    function exportAllIconsZip() {
+    async function exportAllIconsZip() {
       const files = [];
       const encoder = new TextEncoder();
 
@@ -1434,7 +1543,7 @@
       for (const spec of iosSpecs) {
         files.push({
           path: `ios/AppIcon.appiconset/${spec.name}`,
-          data: renderSizedPng(spec.px, true)
+          data: await renderSizedPng(spec.px, true)
         });
       }
 
@@ -1445,7 +1554,7 @@
           scale: s.scale,
           size: s.size
         })),
-        info: { author: 'pixelpeas-studio', version: 1 }
+        info: { author: 'xcode', version: 1 }
       };
       files.push({
         path: 'ios/AppIcon.appiconset/Contents.json',
@@ -1464,11 +1573,11 @@
       for (const d of androidDensities) {
         files.push({
           path: `android/res/${d.dir}/ic_launcher.png`,
-          data: renderSizedPng(d.legacy, true)
+          data: await renderSizedPng(d.legacy, true)
         });
         files.push({
           path: `android/res/${d.dir}/ic_launcher_foreground.png`,
-          data: renderSizedPng(d.adaptive, false)
+          data: await renderSizedPng(d.adaptive, false, 72 / 108)
         });
         const bgCanvas = document.createElement('canvas');
         bgCanvas.width = d.adaptive;
@@ -1478,13 +1587,13 @@
         bctx.fillRect(0, 0, d.adaptive, d.adaptive);
         files.push({
           path: `android/res/${d.dir}/ic_launcher_background.png`,
-          data: canvasToUint8Array(bgCanvas)
+          data: await canvasToOpaquePng(bgCanvas)
         });
       }
 
       files.push({
         path: 'android/playstore-icon-512x512.png',
-        data: renderSizedPng(512, true)
+        data: await renderSizedPng(512, true)
       });
 
       const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
@@ -1498,17 +1607,17 @@
       });
 
       // 3. Web & PWA Favicons + HTML Head Snippet
-      const png32 = renderSizedPng(32, true);
+      const png32 = await renderSizedPng(32, true);
       const prefix = normalizePrefix(state.webPathPrefix);
       const appTitle = state.webAppTitle || 'My App';
 
-      files.push({ path: 'web/favicon-16x16.png', data: renderSizedPng(16, true) });
+      files.push({ path: 'web/favicon-16x16.png', data: await renderSizedPng(16, true) });
       files.push({ path: 'web/favicon-32x32.png', data: png32 });
       files.push({ path: 'web/favicon.ico', data: buildSinglePngIco(png32, 32) });
-      files.push({ path: 'web/apple-touch-icon.png', data: renderSizedPng(180, true) });
-      files.push({ path: 'web/icon-192.png', data: renderSizedPng(192, true) });
-      files.push({ path: 'web/icon-512.png', data: renderSizedPng(512, true) });
-      files.push({ path: 'web/icon-maskable-512.png', data: renderSizedPng(512, true) });
+      files.push({ path: 'web/apple-touch-icon.png', data: await renderSizedPng(180, true) });
+      files.push({ path: 'web/icon-192.png', data: await renderSizedPng(192, true) });
+      files.push({ path: 'web/icon-512.png', data: await renderSizedPng(512, true) });
+      files.push({ path: 'web/icon-maskable-512.png', data: await renderSizedPng(512, true, 0.8) });
       files.push({ path: 'web/head-tags.html', data: encoder.encode(generateWebHtmlSnippet() + '\n') });
 
       const manifest = {
@@ -1566,11 +1675,11 @@
         ctx.fillStyle = '#ffffff';
         ctx.font = `800 ${Math.round(height * 0.11)}px -apple-system, sans-serif`;
         ctx.textAlign = 'left';
-        ctx.fillText(slide.headline || 'App Headline', width * 0.06, height * 0.44);
+        ctx.fillText(slide.headline || 'App Headline', width * 0.06, height * 0.44, width * 0.56);
 
         ctx.fillStyle = '#a7f3d0';
         ctx.font = `500 ${Math.round(height * 0.055)}px -apple-system, sans-serif`;
-        ctx.fillText(slide.subheadline || '', width * 0.06, height * 0.58);
+        ctx.fillText(slide.subheadline || '', width * 0.06, height * 0.58, width * 0.56);
 
         if (state.sourceImg) {
           const iconSize = height * 0.46;
@@ -1660,19 +1769,19 @@
       renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale));
     }
 
-    function exportAllScreenshotsZip() {
+    async function exportAllScreenshotsZip() {
       const { w, h } = getSelectedPresetDims();
       const offscreen = document.createElement('canvas');
       const files = [];
 
-      state.slides.forEach((slide, idx) => {
-        renderScreenshotSlide(offscreen, slide, w, h);
+      for (let idx = 0; idx < state.slides.length; idx++) {
+        renderScreenshotSlide(offscreen, state.slides[idx], w, h);
         const num = String(idx + 1).padStart(2, '0');
         files.push({
           path: `screenshots/${num}_screen_${w}x${h}.png`,
-          data: canvasToUint8Array(offscreen)
+          data: await canvasToOpaquePng(offscreen)
         });
-      });
+      }
 
       const zipBlob = createZipBlob(files);
       triggerDownload(zipBlob, `pixelpeas-screenshots-${w}x${h}.zip`);
@@ -1694,8 +1803,25 @@
 
     const iconDrop = document.getElementById('iconDropzone');
     const iconInput = document.getElementById('iconFileInput');
+    // A file dropped anywhere else would make the browser navigate away and lose the user's work.
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+
+    function activateOnKey(el, input) {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.click();
+        }
+      });
+    }
+
     iconDrop.addEventListener('click', () => iconInput.click());
-    iconInput.addEventListener('change', (e) => handleIconUpload(e.target.files[0]));
+    activateOnKey(iconDrop, iconInput);
+    iconInput.addEventListener('change', (e) => {
+      handleIconUpload(e.target.files[0]);
+      e.target.value = '';
+    });
     iconDrop.addEventListener('dragover', (e) => { e.preventDefault(); iconDrop.classList.add('dragover'); });
     iconDrop.addEventListener('dragleave', () => iconDrop.classList.remove('dragover'));
     iconDrop.addEventListener('drop', (e) => {
@@ -1718,8 +1844,9 @@
 
     function moveDrag(clientX, clientY) {
       if (!isDragging) return;
-      const dx = ((clientX - startX) / 240) * 100;
-      const dy = ((clientY - startY) / 240) * 100;
+      const span = dragArea.clientWidth || 240;
+      const dx = ((clientX - startX) / span) * 100;
+      const dy = ((clientY - startY) / span) * 100;
       state.panX = Math.max(-50, Math.min(50, startPanX + dx));
       state.panY = Math.max(-50, Math.min(50, startPanY + dy));
       syncSliderUI();
@@ -1794,6 +1921,7 @@
     // Web HTML Snippet Controls
     document.getElementById('webAppTitleInput').addEventListener('input', (e) => {
       state.webAppTitle = e.target.value;
+      document.getElementById('previewTabTitle').textContent = state.webAppTitle || 'My App';
       updateHtmlSnippetUI();
     });
 
@@ -1803,36 +1931,57 @@
     });
 
     document.getElementById('copyHtmlSnippetBtn').addEventListener('click', copySnippetToClipboard);
-    document.getElementById('downloadIconsZipBtn').addEventListener('click', exportAllIconsZip);
+    document.getElementById('downloadIconsZipBtn').addEventListener('click', () => withBusyButton('downloadIconsZipBtn', 'Building icon pack…', exportAllIconsZip));
 
     // Screenshots Studio Events
     const screenDrop = document.getElementById('screenDropzone');
     const screenInput = document.getElementById('screenFileInput');
-    screenDrop.addEventListener('click', () => screenInput.click());
-    screenInput.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      files.forEach((file, idx) => {
+    function loadImageFile(file) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
-          img.onload = () => {
-            if (idx === 0 && !state.slides[state.activeSlideIdx].img) {
-              state.slides[state.activeSlideIdx].img = img;
-            } else {
-              state.slides.push({
-                headline: `Feature Highlight #${state.slides.length + 1}`,
-                subheadline: 'Designed for speed and simplicity',
-                img
-              });
-              state.activeSlideIdx = state.slides.length - 1;
-            }
-            refreshScreenshotUI();
-          };
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
           img.src = ev.target.result;
         };
+        reader.onerror = () => resolve(null);
         reader.readAsDataURL(file);
       });
+    }
+
+    async function handleScreenshotFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      // Load all first so slides keep the order the files were picked in.
+      const imgs = (await Promise.all(files.map(loadImageFile))).filter(Boolean);
+      imgs.forEach((img, idx) => {
+        if (idx === 0 && !state.slides[state.activeSlideIdx].img) {
+          state.slides[state.activeSlideIdx].img = img;
+        } else {
+          state.slides.push({
+            headline: `Feature Highlight #${state.slides.length + 1}`,
+            subheadline: 'Designed for speed and simplicity',
+            img
+          });
+          state.activeSlideIdx = state.slides.length - 1;
+        }
+      });
+      refreshScreenshotUI();
+    }
+
+    screenDrop.addEventListener('click', () => screenInput.click());
+    activateOnKey(screenDrop, screenInput);
+    screenInput.addEventListener('change', (e) => {
+      handleScreenshotFiles(e.target.files);
+      e.target.value = '';
+    });
+    screenDrop.addEventListener('dragover', (e) => { e.preventDefault(); screenDrop.classList.add('dragover'); });
+    screenDrop.addEventListener('dragleave', () => screenDrop.classList.remove('dragover'));
+    screenDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      screenDrop.classList.remove('dragover');
+      handleScreenshotFiles(e.dataTransfer.files);
     });
 
     document.getElementById('addSlideBtn').addEventListener('click', () => {
@@ -1859,12 +2008,13 @@
       document.getElementById(id).addEventListener('change', refreshScreenshotUI);
     });
 
-    document.getElementById('downloadScreensZipBtn').addEventListener('click', exportAllScreenshotsZip);
+    document.getElementById('downloadScreensZipBtn').addEventListener('click', () => withBusyButton('downloadScreensZipBtn', 'Building screenshots…', exportAllScreenshotsZip));
 
     function initSample() {
       buildSampleIconImage((img) => {
         state.sourceImg = img;
         state.fileName = 'pixelpeas-sample.png';
+        state.isVector = false;
         state.naturalW = 1024;
         state.naturalH = 1024;
         state.hasAlpha = false;
