@@ -209,13 +209,15 @@ body.page {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 28px;
   margin-top: 30px;
 }
 
+/* pea-mark.svg is the pea cropped to its pixels (no transparent padding), sized to the
+   title's height so the icon and wordmark carry similar weight and centre as one unit. */
 .hero-mark .pea-icon {
-  width: 128px;
-  height: 128px;
+  width: auto;
+  height: 124px;
 }
 
 .hero-mark h1 {
@@ -334,8 +336,8 @@ a.tool-card:focus-visible {
   }
 
   .hero-mark .pea-icon {
-    width: 72px;
-    height: 72px;
+    width: auto;
+    height: 70px;
   }
 
   .written {
