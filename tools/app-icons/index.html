@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>App Icon & Favicon Generator · PixelPeas</title>
-  <meta name="description" content="Free, in-browser generator for iOS, Android and web app icons, favicons, PWA manifest and HTML head tags. Nothing is uploaded." />
+  <meta name="description" content="Free app icon generator: Xcode-ready Assets.xcassets, Android adaptive and themed icons, store icons, favicons and PWA manifest. Runs in your browser." />
   <link rel="canonical" href="https://pixelpeas.com/tools/app-icons/" />
   <meta name="theme-color" content="#0d1117" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="PixelPeas" />
   <meta property="og:title" content="App Icon &amp; Favicon Generator · PixelPeas" />
-  <meta property="og:description" content="Free, in-browser generator for iOS, Android and web app icons, favicons, PWA manifest and HTML head tags. Nothing is uploaded." />
+  <meta property="og:description" content="Free app icon generator: Xcode-ready Assets.xcassets, Android adaptive and themed icons, store icons, favicons and PWA manifest. Runs in your browser." />
   <meta property="og:url" content="https://pixelpeas.com/tools/app-icons/" />
   <meta property="og:image" content="https://pixelpeas.com/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="PixelPeas: free little tools, grown in the pod" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "App Icon & Favicon Generator", "url": "https://pixelpeas.com/tools/app-icons/", "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "description": "Turn one image into a full iOS, Android and web icon pack, with favicons, a PWA manifest and the HTML tags to paste in. Runs in your browser; nothing is uploaded.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "PixelPeas", "url": "https://pixelpeas.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "App Icon & Favicon Generator", "url": "https://pixelpeas.com/tools/app-icons/", "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "description": "Turn one image into a full app icon pack: an Xcode-ready Assets.xcassets (single-size or every iPhone and iPad size), Android adaptive, round and themed launcher icons, App Store and Google Play store icons, favicons, a PWA manifest and the HTML tags to paste in. Checks resolution, pre-rounded corners and safe zones first. Runs in your browser; nothing is uploaded.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "PixelPeas", "url": "https://pixelpeas.com/"}, "featureList": ["Xcode-ready Assets.xcassets with Contents.json", "Modern single-size or Classic all-sizes iOS icon sets", "App Store 1024px and Google Play 512px icons", "Android adaptive, round and monochrome (themed) launcher icons", "Favicons, .ico, apple-touch-icon and PWA maskable icons", "HTML head tags and web manifest", "Checks for low resolution, pre-rounded corners and safe-zone clipping"]}</script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -450,6 +450,35 @@
       background: rgba(78, 175, 66, 0.16);
       color: var(--emerald-bright);
       border: 1px solid rgba(78, 175, 66, 0.4);
+    }
+
+    .status-fail {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .val-hint {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .export-notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .export-notice ul {
+      margin: 4px 0 0;
+      padding-left: 1.2em;
     }
 
     .status-warn {
@@ -935,6 +964,14 @@
             <span id="valAlphaText">Transparency: None detected</span>
             <span class="status-pill status-pass" id="valAlphaBadge">iOS READY</span>
           </div>
+          <div class="val-item">
+            <span><span id="valCornersText">Corners: Square</span><span class="val-hint hidden" id="valCornersHint">iOS and Android round icons for you. Use square artwork so the corners don't fill with the background colour.</span></span>
+            <span class="status-pill status-pass" id="valCornersBadge">PASSED</span>
+          </div>
+          <div class="val-item">
+            <span><span id="valSafeText">Safe zone: Logo fits</span><span class="val-hint hidden" id="valSafeHint">Android and installed web apps crop icons to a circle. Zoom out until the logo sits inside the safe-zone ring.</span></span>
+            <span class="status-pill status-pass" id="valSafeBadge">PASSED</span>
+          </div>
         </div>
       </div>
 
@@ -1024,6 +1061,7 @@
             <button class="btn-sm" type="button" data-ios-set="classic" title="Every iPhone and iPad size as its own file, for older Xcode versions or manual workflows.">Classic (all sizes)</button>
           </div>
         </div>
+        <div id="exportNotice" class="export-notice hidden" role="status"></div>
         <button id="downloadIconsZipBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem;">
           Download Complete Icon Pack (.ZIP)
         </button>
@@ -1352,6 +1390,89 @@
       return false;
     }
 
+    // Draws the centre square of the source (as the exports crop it) at a small size for analysis.
+    function sampleSourceSquare(img, n) {
+      const c = document.createElement('canvas');
+      c.width = n;
+      c.height = n;
+      const ctx = c.getContext('2d');
+      const w = img.naturalWidth || state.naturalW;
+      const h = img.naturalHeight || state.naturalH;
+      const side = Math.min(w, h);
+      ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, n, n);
+      return ctx.getImageData(0, 0, n, n).data;
+    }
+
+    // Pre-rounded artwork: the very corners are transparent while the middle of each edge is solid.
+    function detectRoundedCorners(img) {
+      const n = 64;
+      const d = sampleSourceSquare(img, n);
+      const alpha = (x, y) => d[(y * n + x) * 4 + 3];
+      const corners = [[1, 1], [n - 2, 1], [1, n - 2], [n - 2, n - 2]];
+      const edges = [[n / 2, 1], [n / 2, n - 2], [1, n / 2], [n - 2, n / 2]];
+      return corners.every(([x, y]) => alpha(x, y) < 128) && edges.every(([x, y]) => alpha(x, y) > 200);
+    }
+
+    // Only images with transparency can be checked: in a solid image there is no telling the
+    // logo from a full-bleed background, which is meant to be cropped.
+    // Android adaptive icons keep a 66dp circle of the 72dp area our exports place the artwork in,
+    // and maskable web icons keep the circle inscribed in theirs. Checking against the tighter
+    // Android circle covers both. Works on the current zoom and pan, so it updates as you adjust.
+    function contentOutsideSafeZone() {
+      if (!state.sourceImg || !(state.hasAlpha || state.isVector)) return false;
+      const n = 128;
+      const c = document.createElement('canvas');
+      c.width = n;
+      c.height = n;
+      renderIconToCanvas(c, false);
+      const d = c.getContext('2d').getImageData(0, 0, n, n).data;
+      const px = (x, y) => (y * n + x) * 4;
+
+      const isContent = (i) => d[i + 3] > 40;
+
+      const r = (n / 2) * (66 / 72);
+      let outside = 0;
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const dx = x + 0.5 - n / 2;
+          const dy = y + 0.5 - n / 2;
+          if (dx * dx + dy * dy > r * r && isContent(px(x, y))) outside++;
+        }
+      }
+      return outside > n * n * 0.003;
+    }
+
+    function updateSafeZoneCheck() {
+      const spill = contentOutsideSafeZone();
+      const checkable = state.hasAlpha || state.isVector;
+      document.getElementById('valSafeText').textContent = spill ? 'Safe zone: Logo reaches the edge'
+        : checkable ? 'Safe zone: Logo fits' : 'Safe zone: Solid background, check the ring';
+      document.getElementById('valSafeHint').classList.toggle('hidden', !spill);
+      const badge = document.getElementById('valSafeBadge');
+      badge.textContent = spill ? 'MAY BE CLIPPED' : checkable ? 'PASSED' : 'CHECK BY EYE';
+      badge.className = 'status-pill ' + (spill ? 'status-warn' : 'status-pass');
+    }
+
+    // Lists any validator rows that are not green, next to the download buttons. Never blocks.
+    function showExportNotice() {
+      const rows = [...document.querySelectorAll('.validator-box .val-item')]
+        .filter(row => !row.querySelector('.status-pill').classList.contains('status-pass'))
+        // Transparency is flattened automatically, so it needs no action.
+        .filter(row => !row.querySelector('#valAlphaBadge'))
+        .map(row => row.querySelector('span[id$="Text"]').textContent);
+      const box = document.getElementById('exportNotice');
+      box.classList.toggle('hidden', rows.length === 0);
+      if (!rows.length) return;
+      box.textContent = 'Downloaded. Worth a look before you ship:';
+      const ul = document.createElement('ul');
+      rows.forEach(t => {
+        const li = document.createElement('li');
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+
     function updateValidatorUI() {
       const w = state.naturalW;
       const h = state.naturalH;
@@ -1368,10 +1489,20 @@
       } else if (w >= 1024 && h >= 1024) {
         resBadge.textContent = 'PASSED';
         resBadge.className = 'status-pill status-pass';
+      } else if (Math.min(w, h) < 512) {
+        resBadge.textContent = 'WILL LOOK BLURRY (<512)';
+        resBadge.className = 'status-pill status-fail';
       } else {
         resBadge.textContent = 'LOW RES (<1024)';
         resBadge.className = 'status-pill status-warn';
       }
+
+      const corners = document.getElementById('valCornersBadge');
+      const rounded = state.sourceImg && detectRoundedCorners(state.sourceImg);
+      document.getElementById('valCornersText').textContent = rounded ? 'Corners: Already rounded' : 'Corners: Square';
+      document.getElementById('valCornersHint').classList.toggle('hidden', !rounded);
+      corners.textContent = rounded ? 'PRE-ROUNDED' : 'PASSED';
+      corners.className = 'status-pill ' + (rounded ? 'status-warn' : 'status-pass');
 
       const ratioText = document.getElementById('valRatioText');
       const ratioBadge = document.getElementById('valRatioBadge');
@@ -1408,6 +1539,7 @@
       document.getElementById('previewAndroid').src = dataUrl;
       document.getElementById('previewFavicon').src = dataUrl;
       updateHtmlSnippetUI();
+      updateSafeZoneCheck();
     }
 
     function handleIconUpload(file) {
@@ -1747,6 +1879,7 @@
       });
 
       const zipBlob = createZipBlob(files);
+      showExportNotice();
       triggerDownload(zipBlob, webOnly ? 'favicons.zip' : 'app-icons.zip');
     }
 
