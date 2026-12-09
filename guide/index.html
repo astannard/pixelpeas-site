@@ -28,6 +28,8 @@
          "acceptedAnswer": {"@type": "Answer", "text": "No. The tools run entirely in your browser. Your images are processed on your own device and are never sent to a server."}},
         {"@type": "Question", "name": "Can I use the files I make in commercial apps?",
          "acceptedAnswer": {"@type": "Answer", "text": "Yes. What you make is yours. The fonts in the screenshot framer are under the SIL Open Font License, which allows commercial use."}},
+        {"@type": "Question", "name": "Does the icon generator work with Xcode and Android Studio?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. The icon pack includes an Assets.xcassets folder with the Contents.json files Xcode needs, and an Android res folder with adaptive, round and themed launcher icons and their XML."}},
         {"@type": "Question", "name": "Do the tools work offline?",
          "acceptedAnswer": {"@type": "Answer", "text": "Once a tool page has loaded, it does all its work locally, so it keeps working if your connection drops."}}
       ]
@@ -62,18 +64,21 @@
         <main>
             <section class="pixel-box" id="app-icons">
                 <h2>App Icon &amp; Favicon Generator</h2>
-                <p>Start from one square image and get every icon an app or website needs: an Xcode-ready <code>Assets.xcassets</code> folder (single-size or every iPhone and iPad size), Android adaptive, round and themed launcher icons, favicons (including a multi-size <code>.ico</code>), PWA manifest icons, a <code>manifest.webmanifest</code> file and the HTML <code>&lt;head&gt;</code> tags to paste into your site.</p>
+                <p>Start from one square image and get every icon an app or website needs: an Xcode-ready <code>Assets.xcassets</code> folder (single-size or every iPhone and iPad size), Android adaptive, round and themed launcher icons, the App Store and Google Play store icons, favicons (including a multi-size <code>.ico</code>), PWA manifest icons, a <code>manifest.webmanifest</code> file and the HTML <code>&lt;head&gt;</code> tags to paste into your site.</p>
                 <h3>Why use it</h3>
                 <ul>
                     <li>Saves resizing the same artwork into dozens of sizes by hand.</li>
                     <li>Gets the fiddly details right, like maskable icons for Android and the right favicon sizes for browsers and home screens.</li>
+                    <li>Drops straight into your projects: drag <code>Assets.xcassets</code> into Xcode, and copy the Android <code>res</code> folder into Android Studio.</li>
+                    <li>Catches common store no-nos before you upload, like low-resolution artwork, pre-rounded corners and logos that Android would crop.</li>
                     <li>Gives you a ready-to-paste HTML snippet, so the icons actually get used.</li>
                     <li>Works on your device, which matters for unreleased app artwork.</li>
                 </ul>
                 <h3>How to use it</h3>
                 <ol>
                     <li>Drop in a square image, ideally 1024 &times; 1024 px or larger.</li>
-                    <li>Zoom, pan and pick a background colour, then check the previews under the different platform masks.</li>
+                    <li>Check the validator, then zoom, pan and pick a background colour until the previews look right under each platform's mask.</li>
+                    <li>Choose an iOS set: Modern (one 1024&nbsp;px icon, for Xcode 14 and later) or Classic (every iPhone and iPad size).</li>
                     <li>Download the full icon pack, or just the favicons, as a ZIP.</li>
                     <li>Copy the HTML snippet into your site's <code>&lt;head&gt;</code>.</li>
                 </ol>
@@ -108,6 +113,8 @@
                 <p>No. Everything happens in your browser on your own device. Nothing is sent to a server.</p>
                 <h3>Can I use what I make in commercial apps?</h3>
                 <p>Yes, what you make is yours. The fonts in the screenshot framer are under the SIL Open Font License, which allows commercial use.</p>
+                <h3>Does the icon generator work with Xcode and Android Studio?</h3>
+                <p>Yes. Drag the <code>Assets.xcassets</code> folder into Xcode, and copy the Android <code>res</code> folder into your app's <code>src/main</code>. Adaptive, round and themed launcher icons are included.</p>
                 <h3>Do the tools work offline?</h3>
                 <p>Once a tool page has loaded it does all its work locally, so it keeps working if your connection drops.</p>
             </section>
