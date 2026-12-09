@@ -560,6 +560,24 @@
     .mask-rounded { border-radius: 14px; }
     .mask-teardrop { border-radius: 50% 50% 10% 50%; }
 
+    .ios-set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ios-set-label {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .ios-set-row .mask-btns {
+      margin: 0;
+    }
+
     .mask-btns {
       display: flex;
       gap: 6px;
@@ -999,11 +1017,18 @@
         </div>
 
         <!-- Export Actions -->
+        <div class="ios-set-row">
+          <span class="ios-set-label">iOS icon set</span>
+          <div class="mask-btns" id="iosSetControls" role="group" aria-label="iOS icon set">
+            <button class="btn-sm active" type="button" data-ios-set="modern" title="One 1024px icon. Xcode 14 and later makes every other size from it.">Modern (single size)</button>
+            <button class="btn-sm" type="button" data-ios-set="classic" title="Every iPhone and iPad size as its own file, for older Xcode versions or manual workflows.">Classic (all sizes)</button>
+          </div>
+        </div>
         <button id="downloadIconsZipBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem;">
           Download Complete Icon Pack (.ZIP)
         </button>
         <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
-          Includes iOS AppIcon.appiconset + Contents.json, Android mipmaps + Play 512px, and a web/ folder with favicons + manifest
+          ios/Assets.xcassets (drag into Xcode), android/res (copy into app/src/main/res) with adaptive, round + themed icons, Play 512px, and a web/ folder with favicons + manifest
         </div>
         <button id="downloadFaviconsZipBtn" class="btn-copy" style="width: 100%; padding: 11px; margin-top: 12px;">
           Website only: Download Favicons (.ZIP)
@@ -1143,7 +1168,8 @@
       bgColor: '#0d1117',
       wallpaperDark: true,
       webAppTitle: 'My App',
-      webPathPrefix: '/'
+      webPathPrefix: '/',
+      iosSet: 'modern'
     };
 
     /* =========================================================================
@@ -1493,6 +1519,37 @@
       return flattenBg ? canvasToOpaquePng(c) : canvasToUint8Array(c);
     }
 
+    // Legacy round launcher icon (pre-Android 8): the full icon clipped to a circle.
+    async function renderRoundPng(px) {
+      const src = document.createElement('canvas');
+      src.width = px;
+      src.height = px;
+      renderIconToCanvas(src, true);
+      const c = document.createElement('canvas');
+      c.width = px;
+      c.height = px;
+      const ctx = c.getContext('2d');
+      ctx.beginPath();
+      ctx.arc(px / 2, px / 2, px / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(src, 0, 0);
+      return canvasToUint8Array(c);
+    }
+
+    // Themed-icon layer: the artwork's shape in solid white, keeping only its transparency.
+    async function renderMonochromePng(px, contentScale) {
+      const c = document.createElement('canvas');
+      c.width = px;
+      c.height = px;
+      renderIconToCanvas(c, false, contentScale);
+      const ctx = c.getContext('2d');
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, px, px);
+      return canvasToUint8Array(c);
+    }
+
     async function withBusyButton(btnId, busyLabel, task) {
       const btn = document.getElementById(btnId);
       const label = btn.textContent;
@@ -1540,39 +1597,50 @@
       const encoder = new TextEncoder();
 
       if (!webOnly) {
-        // 1. iOS AppIcon.appiconset
-        const iosSpecs = [
-          { name: 'Icon-App-20x20@2x.png', px: 40, idiom: 'iphone', size: '20x20', scale: '2x' },
-          { name: 'Icon-App-20x20@3x.png', px: 60, idiom: 'iphone', size: '20x20', scale: '3x' },
-          { name: 'Icon-App-29x29@2x.png', px: 58, idiom: 'iphone', size: '29x29', scale: '2x' },
-          { name: 'Icon-App-29x29@3x.png', px: 87, idiom: 'iphone', size: '29x29', scale: '3x' },
-          { name: 'Icon-App-40x40@2x.png', px: 80, idiom: 'iphone', size: '40x40', scale: '2x' },
-          { name: 'Icon-App-40x40@3x.png', px: 120, idiom: 'iphone', size: '40x40', scale: '3x' },
-          { name: 'Icon-App-60x60@2x.png', px: 120, idiom: 'iphone', size: '60x60', scale: '2x' },
-          { name: 'Icon-App-60x60@3x.png', px: 180, idiom: 'iphone', size: '60x60', scale: '3x' },
-          { name: 'Icon-App-76x76@2x.png', px: 152, idiom: 'ipad', size: '76x76', scale: '2x' },
-          { name: 'Icon-App-83.5x83.5@2x.png', px: 167, idiom: 'ipad', size: '83.5x83.5', scale: '2x' },
-          { name: 'Icon-App-1024x1024@1x.png', px: 1024, idiom: 'ios-marketing', size: '1024x1024', scale: '1x' }
-        ];
+        // 1. iOS: Assets.xcassets/AppIcon.appiconset, ready to drag into Xcode.
+        // Modern: one 1024px universal icon (Xcode 14+ derives every other size).
+        // Classic: every iPhone and iPad size listed explicitly, for older Xcode or manual workflows.
+        const xcInfo = { author: 'xcode', version: 1 };
+        const iconSetDir = 'ios/Assets.xcassets/AppIcon.appiconset/';
+        files.push({
+          path: 'ios/Assets.xcassets/Contents.json',
+          data: encoder.encode(JSON.stringify({ info: xcInfo }, null, 2))
+        });
 
-        for (const spec of iosSpecs) {
-          files.push({
-            path: `ios/AppIcon.appiconset/${spec.name}`,
-            data: await renderSizedPng(spec.px, true)
-          });
+        let iosImages;
+        if (state.iosSet === 'classic') {
+          const pt = (size, scale) => Math.round(size * scale);
+          const classic = [
+            ['iphone', 20, 2], ['iphone', 20, 3], ['iphone', 29, 2], ['iphone', 29, 3],
+            ['iphone', 40, 2], ['iphone', 40, 3], ['iphone', 60, 2], ['iphone', 60, 3],
+            ['ipad', 20, 1], ['ipad', 20, 2], ['ipad', 29, 1], ['ipad', 29, 2],
+            ['ipad', 40, 1], ['ipad', 40, 2], ['ipad', 76, 1], ['ipad', 76, 2], ['ipad', 83.5, 2],
+            ['ios-marketing', 1024, 1]
+          ];
+          iosImages = classic.map(([idiom, size, scale]) => ({
+            filename: `Icon-App-${size}x${size}@${scale}x${idiom === 'ipad' ? '~ipad' : ''}.png`,
+            idiom,
+            scale: `${scale}x`,
+            size: `${size}x${size}`,
+            px: pt(size, scale)
+          }));
+        } else {
+          iosImages = [{ filename: 'AppIcon-1024.png', idiom: 'universal', platform: 'ios', size: '1024x1024', px: 1024 }];
+        }
+
+        // Render each pixel size once and reuse it for entries that share it.
+        const iosPngCache = new Map();
+        for (const img of iosImages) {
+          if (!iosPngCache.has(img.px)) iosPngCache.set(img.px, await renderSizedPng(img.px, true));
+          files.push({ path: iconSetDir + img.filename, data: iosPngCache.get(img.px) });
         }
 
         const contentsJson = {
-          images: iosSpecs.map(s => ({
-            filename: s.name,
-            idiom: s.idiom,
-            scale: s.scale,
-            size: s.size
-          })),
-          info: { author: 'xcode', version: 1 }
+          images: iosImages.map(({ px, ...entry }) => entry),
+          info: xcInfo
         };
         files.push({
-          path: 'ios/AppIcon.appiconset/Contents.json',
+          path: iconSetDir + 'Contents.json',
           data: encoder.encode(JSON.stringify(contentsJson, null, 2))
         });
 
@@ -1585,15 +1653,29 @@
           { dir: 'mipmap-xxxhdpi', legacy: 192, adaptive: 432 }
         ];
 
+        // Android 13+ themed icons tint a single-colour silhouette, which needs a logo with a
+        // transparent background. A fully opaque image would come out as a plain square.
+        const withMonochrome = state.hasAlpha || state.isVector;
+
         for (const d of androidDensities) {
           files.push({
             path: `android/res/${d.dir}/ic_launcher.png`,
             data: await renderSizedPng(d.legacy, true)
           });
           files.push({
+            path: `android/res/${d.dir}/ic_launcher_round.png`,
+            data: await renderRoundPng(d.legacy)
+          });
+          files.push({
             path: `android/res/${d.dir}/ic_launcher_foreground.png`,
             data: await renderSizedPng(d.adaptive, false, 72 / 108)
           });
+          if (withMonochrome) {
+            files.push({
+              path: `android/res/${d.dir}/ic_launcher_monochrome.png`,
+              data: await renderMonochromePng(d.adaptive, 72 / 108)
+            });
+          }
           const bgCanvas = document.createElement('canvas');
           bgCanvas.width = d.adaptive;
           bgCanvas.height = d.adaptive;
@@ -1612,14 +1694,18 @@
         });
 
         const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
-  <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-      <background android:drawable="@mipmap/ic_launcher_background"/>
-      <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-  </adaptive-icon>`;
-        files.push({
-          path: 'android/res/mipmap-anydpi-v26/ic_launcher.xml',
-          data: encoder.encode(adaptiveXml)
-        });
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>${withMonochrome ? `
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>` : ''}
+</adaptive-icon>
+`;
+        for (const name of ['ic_launcher', 'ic_launcher_round']) {
+          files.push({
+            path: `android/res/mipmap-anydpi-v26/${name}.xml`,
+            data: encoder.encode(adaptiveXml)
+          });
+        }
 
       }
 
@@ -1825,6 +1911,7 @@
         bgColor: state.bgColor,
         webAppTitle: state.webAppTitle,
         webPathPrefix: state.webPathPrefix,
+        iosSet: state.iosSet,
         safeZone: document.getElementById('safeZoneToggle').checked,
         wallpaperDark: state.wallpaperDark,
         androidMask: document.getElementById('androidMaskBox').className.replace('android-icon-box', '').trim()
@@ -1852,7 +1939,19 @@
       if (p.wallpaperDark === false) document.getElementById('toggleWallpaperBtn').click();
       const maskBtn = document.querySelector(`#androidMaskControls button[data-mask="${p.androidMask}"]`);
       if (maskBtn) maskBtn.click();
+      if (p.iosSet === 'classic' || p.iosSet === 'modern') setIosSet(p.iosSet);
     }
+
+    function setIosSet(value) {
+      state.iosSet = value;
+      document.querySelectorAll('#iosSetControls button').forEach(b =>
+        b.classList.toggle('active', b.dataset.iosSet === value));
+    }
+
+    document.querySelectorAll('#iosSetControls button').forEach(b => b.addEventListener('click', () => {
+      setIosSet(b.dataset.iosSet);
+      savePrefs();
+    }));
 
     // Save whenever a style control changes.
     ['bgColorPicker', 'webAppTitleInput', 'webPathPrefixInput'].forEach(id =>
