@@ -1147,6 +1147,7 @@
             <select id="titleAlignSelect" style="width: auto;">
               <option value="left">Left</option>
               <option value="center">Centre</option>
+              <option value="mirror">Mirror (towards the outer edges)</option>
             </select>
           </div>
         </div>
@@ -1380,7 +1381,8 @@
       subColor: null,
       fontForSub: false,
       layout: 'classic',
-      titleAlign: 'left'
+      titleAlign: 'left',
+      mirrorBody: true
     };
 
     /* =========================================================================
@@ -2050,9 +2052,13 @@
       // Equal space above the headline and between the headline and the phone.
       const space = height * 0.045;
       const fullW = width - margin * 2;
-      const fulls = state.titleAlign === 'center'
-        ? [{ x: width * 0.5, maxW: fullW, align: 'center' }, { x: width * 1.5, maxW: fullW, align: 'center' }]
-        : [{ x: margin, maxW: fullW }, { x: width + margin, maxW: fullW }];
+      const fullsByAlign = {
+        center: [{ x: width * 0.5, maxW: fullW, align: 'center' }, { x: width * 1.5, maxW: fullW, align: 'center' }],
+        // Mirror: each headline hugs its own outer edge, so the pair frames the phone symmetrically.
+        mirror: [{ x: margin, maxW: fullW }, { x: width * 2 - margin, maxW: fullW, align: 'right' }],
+        left: [{ x: margin, maxW: fullW }, { x: width + margin, maxW: fullW }]
+      };
+      const fulls = fullsByAlign[state.titleAlign] || fullsByAlign.left;
       ctx.textBaseline = 'alphabetic';
 
       // Real ink extent of a headline: top of its first line to the bottom of its last.
@@ -2099,6 +2105,10 @@
       // Subheadline: left-aligned in the free column beside the phone, starting level with its top.
       const colW = width - frameW / 2 - margin - gap;
       const sides = [{ x: margin, maxW: colW }, { x: width + frameW / 2 + gap, maxW: colW }];
+      if (state.titleAlign === 'mirror' && state.mirrorBody) {
+        // The right slide's subheadline lines up with the outer edge too.
+        sides[1] = { x: width * 2 - margin, maxW: colW, align: 'right' };
+      }
 
       const draw = (lines) => {
         for (const l of lines) {
