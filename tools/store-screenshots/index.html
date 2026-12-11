@@ -1141,7 +1141,7 @@
             <option value="bigtext">Big text: larger headline, phone runs off the bottom</option>
             <option value="panorama">Panoramic: one phone across two slides</option>
           </select>
-          <div class="layout-hint hidden" id="panoramaHint">Slides are paired 1 + 2, 3 + 4 and so on. The phone sits across the join and shows the first slide's screenshot, and the first slide's background flows across both. An odd last slide uses the Big text layout.</div>
+          <div class="layout-hint hidden" id="panoramaHint">Slides are paired 1 + 2, 3 + 4 and so on. The phone sits across the join and shows the first slide's screenshot, longer text flows down the free side of the phone, and the first slide's background flows across both. An odd last slide uses the Big text layout.</div>
         </div>
 
         <div class="control-group">
@@ -1995,25 +1995,78 @@
       drawDevice(ctx, slide.img, (width - frameW) / 2, frameY, frameW, frameH, width);
     }
 
+    // Lays out headline + subheadline from topY. Lines that would sit level with the phone
+    // (below sideFromY) move into the narrower side column, so text flows down beside it.
+    // Returns the lines to draw and how far down the text reaches.
+    function flowText(ctx, slide, st, headPx, subPx, topY, fullBox, sideBox, sideFromY) {
+      const lines = [];
+      const boxAt = (baseline, px) => (baseline + px * 0.25 > sideFromY ? sideBox : fullBox);
+      const flow = (text, font, weight, px, color, firstBaseline) => {
+        ctx.font = canvasFont(font, weight, px);
+        const lh = px * 1.15;
+        let y = firstBaseline;
+        let line = '';
+        for (const w of String(text || '').split(/\s+/).filter(Boolean)) {
+          const test = line ? line + ' ' + w : w;
+          if (line && ctx.measureText(test).width > boxAt(y, px).maxW) {
+            lines.push({ text: line, font: ctx.font, color, y, box: boxAt(y, px) });
+            y += lh;
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push({ text: line, font: ctx.font, color, y, box: boxAt(y, px) });
+        return line ? y : y - lh;
+      };
+      const lastHead = flow(slide.headline, st.headFont, st.headWeight, headPx, st.colors.text, topY + headPx);
+      const lastSub = slide.subheadline
+        ? flow(slide.subheadline, st.subFont, st.subWeight, subPx, st.colors.sub, lastHead + subPx * 1.5)
+        : lastHead;
+      return { lines, bottom: lastSub + subPx * 0.3 };
+    }
+
     // Renders two slides as one double-width canvas: one background (the first slide's), each headline over
-    // its own half, and one phone straddling the join. Export cuts it into two images.
+    // its own half, and one phone straddling the join. Text that doesn't fit above the phone
+    // carries on down the free side of each half. Export cuts it into two images.
     function renderPanoramaPair(canvas, a, b, width, height) {
       canvas.width = width * 2;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
-      const stA = slideStyle(a);
-      paintThemeBackground(ctx, stA.theme, width * 2, height);
-
-      const headPx = width * 0.09 * state.headSize / 100;
-      const subPx = width * 0.05 * state.subSize / 100;
-      const subYA = drawTextBlock(ctx, a, stA, width * 0.5, width * 0.84, height * 0.06, headPx, subPx);
-      const subYB = drawTextBlock(ctx, b, stA, width * 1.5, width * 0.84, height * 0.06, headPx, subPx);
+      const st = slideStyle(a);
+      paintThemeBackground(ctx, st.theme, width * 2, height);
 
       const img = a.img || b.img;
-      const frameW = width * 0.86;
-      const frameY = Math.max(height * 0.3, Math.max(subYA, subYB) + height * 0.05);
+      const frameW = width * 0.8;
+      const frameY = height * 0.2;
       const frameH = frameW * deviceAspect(img, width, height);
       drawDevice(ctx, img, width - frameW / 2, frameY, frameW, frameH, width);
+
+      // Side column: from the outer margin to just short of the phone's edge.
+      const margin = width * 0.06;
+      const sideW = width - frameW / 2 - margin * 1.6;
+      const halves = [
+        { full: { cx: width * 0.5, maxW: width * 0.86 }, side: { cx: margin + sideW / 2, maxW: sideW } },
+        { full: { cx: width * 1.5, maxW: width * 0.86 }, side: { cx: width * 2 - margin - sideW / 2, maxW: sideW } }
+      ];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      [a, b].forEach((slide, i) => {
+        // Shrink both sizes together if the text would run off the bottom.
+        let fit = 1, laid;
+        for (let n = 0; n < 15; n++) {
+          laid = flowText(ctx, slide, st,
+            width * 0.1 * fit * state.headSize / 100, width * 0.055 * fit * state.subSize / 100,
+            height * 0.05, halves[i].full, halves[i].side, frameY - height * 0.015);
+          if (laid.bottom <= height * 0.96) break;
+          fit *= 0.92;
+        }
+        for (const l of laid.lines) {
+          ctx.font = l.font;
+          ctx.fillStyle = l.color;
+          ctx.fillText(l.text, l.box.cx, l.y, l.box.maxW);
+        }
+      });
     }
 
     function isPanorama(w, h) {
