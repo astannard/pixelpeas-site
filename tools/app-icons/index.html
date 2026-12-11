@@ -282,6 +282,85 @@
       background: rgba(78, 175, 66, 0.08);
     }
 
+    /* Upload call to action: the first thing to click on the page */
+    .dropzone-cta {
+      border: 3px dashed var(--pp-lime);
+      background: var(--pp-green-tint);
+      padding: 22px 16px 18px;
+      margin-bottom: 16px;
+      animation: dropzone-glow 2.4s ease-in-out infinite;
+    }
+
+    .dropzone-cta:hover, .dropzone-cta.dragover {
+      border-color: var(--pp-lime);
+      border-style: solid;
+      background: rgba(163, 230, 53, 0.2);
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--pp-font-pixel);
+      font-size: 1.7rem;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      padding: 12px 26px 14px;
+      margin-bottom: 10px;
+      pointer-events: none; /* the whole dropzone is the click target */
+      animation: upload-nudge 3.2s ease-in-out infinite;
+    }
+
+    .upload-btn svg {
+      width: 22px;
+      height: 22px;
+      flex: none;
+    }
+
+    .dropzone-cta:hover .upload-btn {
+      animation: none;
+      transform: translate(-1px, -1px);
+      box-shadow: 6px 6px 0 var(--pp-green);
+    }
+
+    .upload-hint {
+      font-size: 0.85rem;
+      color: var(--pp-text);
+      margin-bottom: 4px;
+    }
+
+    /* Gentle shake every few seconds, then rest */
+    @keyframes upload-nudge {
+      0%, 70%, 100% { transform: translate(0, 0) rotate(0); }
+      74% { transform: translate(0, -3px) rotate(-3deg); }
+      78% { transform: translate(0, -3px) rotate(3deg); }
+      82% { transform: translate(0, -2px) rotate(-2deg); }
+      86% { transform: translate(0, -1px) rotate(1.5deg); }
+      90% { transform: translate(0, 0) rotate(0); }
+    }
+
+    @keyframes dropzone-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(163, 230, 53, 0.18); }
+    }
+
+    /* Once they've loaded their own image, the button calms down */
+    .dropzone-cta.has-upload {
+      animation: none;
+      border-color: var(--pp-green);
+      background: var(--bg-input);
+    }
+
+    .dropzone-cta.has-upload .upload-btn {
+      animation: none;
+      font-size: 1.3rem;
+      padding: 9px 18px 11px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dropzone-cta, .upload-btn { animation: none; }
+    }
+
     /* Interactive Master Canvas Box */
     .canvas-stage {
       background: var(--bg-input);
@@ -885,8 +964,9 @@
         <div class="section-title">1. Source Artwork &amp; Compatibility</div>
         <div class="section-sub">Upload a PNG, JPG, WebP, or SVG (1024×1024 px recommended). Drag canvas to pan.</div>
 
-        <div class="dropzone" id="iconDropzone" tabindex="0" role="button" aria-label="Choose master icon image">
-          <div style="font-weight: 700; color: var(--emerald-bright); margin-bottom: 3px;">Click or Drop Master Icon File</div>
+        <div class="dropzone dropzone-cta" id="iconDropzone" tabindex="0" role="button" aria-label="Upload your icon image">
+          <span class="btn-pea upload-btn" id="uploadBtnLabel" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 19V5M5 11l7-7 7 7"/></svg><span id="uploadBtnText">Upload your icon</span></span>
+          <div class="upload-hint">or drop an image anywhere in this box</div>
           <div style="font-size: 0.76rem; color: var(--text-muted);" id="fileMetaText">Loaded: PixelPeas Sample (1024×1024 px)</div>
           <input type="file" id="iconFileInput" accept="image/*" class="hidden" />
         </div>
@@ -1560,6 +1640,8 @@
           syncSliderUI();
           updateValidatorUI();
           refreshAllIconPreviews();
+          iconDrop.classList.add('has-upload');
+          document.getElementById('uploadBtnText').textContent = 'Choose a different image';
         };
         img.onerror = () => alert('Sorry, that file could not be read as an image.');
         img.src = e.target.result;
