@@ -1142,6 +1142,13 @@
             <option value="panorama">Panoramic: one phone across two slides</option>
           </select>
           <div class="layout-hint hidden" id="panoramaHint">Slides are paired 1 + 2, 3 + 4 and so on. The phone sits across the join and shows the first slide's screenshot, each headline runs across the top and its subheadline runs down the free side of the phone, and the first slide's background flows across both. An odd last slide uses the Big text layout.</div>
+          <div class="control-row hidden" id="titleAlignRow" style="margin-top: 8px;">
+            <span>Headline alignment</span>
+            <select id="titleAlignSelect" style="width: auto;">
+              <option value="left">Left</option>
+              <option value="center">Centre</option>
+            </select>
+          </div>
         </div>
 
         <div class="control-group">
@@ -1372,7 +1379,8 @@
       headColor: null, // null = follow the theme
       subColor: null,
       fontForSub: false,
-      layout: 'classic'
+      layout: 'classic',
+      titleAlign: 'left'
     };
 
     /* =========================================================================
@@ -2047,6 +2055,9 @@
         { full: { x: margin, maxW: width - margin * 2 }, side: { x: margin, maxW: colW } },
         { full: { x: width + margin, maxW: width - margin * 2 }, side: { x: width + frameW / 2 + gap, maxW: colW } }
       ];
+      if (state.titleAlign === 'center') {
+        halves.forEach((h, i) => { h.full = { x: width * (i + 0.5), maxW: h.full.maxW, align: 'center' }; });
+      }
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
 
@@ -2066,10 +2077,10 @@
         for (const l of lines) {
           ctx.font = l.font;
           ctx.fillStyle = l.color;
+          ctx.textAlign = l.box.align || 'left';
           ctx.fillText(l.text, l.box.x, l.y, l.box.maxW);
         }
       };
-      ctx.textAlign = 'left';
       [a, b].forEach((slide, i) => {
         draw(heads[i].lines);
         // Shrink the subheadline if it would run off the bottom.
@@ -2128,6 +2139,7 @@
       const landscape = w > h;
       document.getElementById('layoutGroup').classList.toggle('hidden', landscape);
       document.getElementById('panoramaHint').classList.toggle('hidden', state.layout !== 'panorama');
+      document.getElementById('titleAlignRow').classList.toggle('hidden', state.layout !== 'panorama');
 
       const previewCanvas = document.getElementById('screenshotPreviewCanvas');
       const start = isPanorama(w, h) ? pairStart(state.activeSlideIdx) : -1;
@@ -2340,6 +2352,11 @@
       refreshScreenshotUI();
     });
 
+    document.getElementById('titleAlignSelect').addEventListener('change', (e) => {
+      state.titleAlign = e.target.value;
+      refreshScreenshotUI();
+    });
+
     document.getElementById('slideOwnThemeToggle').addEventListener('change', (e) => {
       const s = activeSlide();
       // Start from the shared background, so ticking the box changes nothing until a swatch is picked.
@@ -2396,6 +2413,7 @@
         subColor: state.subColor,
         bezel: document.getElementById('bezelSelect').value,
         layout: state.layout,
+        titleAlign: state.titleAlign,
         preset: document.getElementById('devicePresetSelect').value
       };
     }
@@ -2409,6 +2427,8 @@
       setSelect('devicePresetSelect', p.preset);
       setSelect('layoutSelect', p.layout);
       state.layout = document.getElementById('layoutSelect').value;
+      setSelect('titleAlignSelect', p.titleAlign);
+      state.titleAlign = document.getElementById('titleAlignSelect').value;
       if (p.custom) {
         const c = p.custom;
         if (/^#[0-9a-f]{6}$/i.test(c.a)) customTheme.a = c.a;
