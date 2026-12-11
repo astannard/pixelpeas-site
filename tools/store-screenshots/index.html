@@ -1141,7 +1141,7 @@
             <option value="bigtext">Big text: larger headline, phone runs off the bottom</option>
             <option value="panorama">Panoramic: one phone across two slides</option>
           </select>
-          <div class="layout-hint hidden" id="panoramaHint">Slides are paired 1 + 2, 3 + 4 and so on. The phone sits across the join and shows the first slide's screenshot, each slide's text runs down the free side of the phone, and the first slide's background flows across both. An odd last slide uses the Big text layout.</div>
+          <div class="layout-hint hidden" id="panoramaHint">Slides are paired 1 + 2, 3 + 4 and so on. The phone sits across the join and shows the first slide's screenshot, each headline runs across the top and its subheadline runs down the free side of the phone, and the first slide's background flows across both. An odd last slide uses the Big text layout.</div>
         </div>
 
         <div class="control-group">
@@ -2027,8 +2027,8 @@
     }
 
     // Renders two slides as one double-width canvas: one background (the first slide's), each headline over
-    // its own half, and one phone straddling the join. Each slide's text runs down the free
-    // side of the phone. Export cuts it into two images.
+    // its own half, and one phone straddling the join; subheadlines run down the free side
+    // of the phone. Export cuts it into two images.
     function renderPanoramaPair(canvas, a, b, width, height) {
       canvas.width = width * 2;
       canvas.height = height;
@@ -2038,32 +2038,50 @@
 
       const img = a.img || b.img;
       const frameW = width * 0.8;
-      const frameY = height * 0.08;
-      const frameH = frameW * deviceAspect(img, width, height);
-      drawDevice(ctx, img, width - frameW / 2, frameY, frameW, frameH, width);
-
-      // Text sits in the free column beside the phone, left-aligned, its top level with the phone's top.
       const margin = width * 0.07;
       const gap = width * 0.06;
       const colW = width - frameW / 2 - margin - gap;
-      const cols = [{ x: margin, maxW: colW }, { x: width + frameW / 2 + gap, maxW: colW }];
+      // Headline: left-aligned across the top of each half. Subheadline: left-aligned in the
+      // free column beside the phone, starting level with the phone's top.
+      const halves = [
+        { full: { x: margin, maxW: width - margin * 2 }, side: { x: margin, maxW: colW } },
+        { full: { x: width + margin, maxW: width - margin * 2 }, side: { x: width + frameW / 2 + gap, maxW: colW } }
+      ];
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      [a, b].forEach((slide, i) => {
-        // Shrink both sizes together if the text would run off the bottom.
-        let fit = 1, laid, headPx;
-        for (let n = 0; n < 15; n++) {
-          headPx = width * 0.085 * fit * state.headSize / 100;
-          laid = flowText(ctx, slide, st, headPx, width * 0.05 * fit * state.subSize / 100,
-            frameY - headPx * 0.27, cols[i], cols[i], -Infinity);
-          if (laid.bottom <= height * 0.96) break;
-          fit *= 0.92;
-        }
-        for (const l of laid.lines) {
+
+      // Fit the headlines first (same size on both halves), then put the phone under the taller one.
+      let headPx = width * 0.09 * state.headSize / 100, heads;
+      for (let n = 0; n < 15; n++) {
+        heads = [a, b].map((slide, i) => flowText(ctx, { headline: slide.headline }, st, headPx, 0,
+          height * 0.05, halves[i].full, halves[i].full, Infinity));
+        if (Math.max(...heads.map(h => h.bottom)) <= height * 0.3) break;
+        headPx *= 0.92;
+      }
+      const frameY = Math.max(height * 0.16, Math.max(...heads.map(h => h.bottom)) + height * 0.03);
+      const frameH = frameW * deviceAspect(img, width, height);
+      drawDevice(ctx, img, width - frameW / 2, frameY, frameW, frameH, width);
+
+      const draw = (lines) => {
+        for (const l of lines) {
           ctx.font = l.font;
           ctx.fillStyle = l.color;
           ctx.fillText(l.text, l.box.x, l.y, l.box.maxW);
         }
+      };
+      ctx.textAlign = 'left';
+      [a, b].forEach((slide, i) => {
+        draw(heads[i].lines);
+        // Shrink the subheadline if it would run off the bottom.
+        let subPx = width * 0.055 * state.subSize / 100, sub;
+        for (let n = 0; n < 15; n++) {
+          // Fake an empty headline so the subheadline's first baseline lands at the phone's top.
+          sub = flowText(ctx, { headline: '', subheadline: slide.subheadline }, st, 0, subPx,
+            frameY - subPx * 1.5 + subPx * 0.75, halves[i].side, halves[i].side, -Infinity);
+          if (sub.bottom <= height * 0.96) break;
+          subPx *= 0.92;
+        }
+        draw(sub.lines);
       });
     }
 
