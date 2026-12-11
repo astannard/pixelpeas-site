@@ -1030,6 +1030,33 @@
       color: var(--pp-lime);
     }
 
+    .layout-hint {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    .slide-theme-row {
+      margin: 0 0 6px;
+    }
+
+    .slide-theme-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .slide-pill.own-theme::after {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-left: 6px;
+      background: var(--pill-swatch, var(--pp-lime));
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
     .prefs-note {
       display: flex;
       align-items: center;
@@ -1107,6 +1134,23 @@
           </select>
         </div>
 
+        <div class="control-group" id="layoutGroup">
+          <div class="control-row"><span>Layout</span></div>
+          <select id="layoutSelect">
+            <option value="classic">Classic: headline above a full phone</option>
+            <option value="bigtext">Big text: larger headline, phone runs off the bottom</option>
+            <option value="panorama">Panoramic: one phone across two slides</option>
+          </select>
+          <div class="layout-hint hidden" id="panoramaHint">Slides are paired 1 + 2, 3 + 4 and so on. The phone sits across the join and shows the first slide's screenshot, each headline runs across the top and its subheadline runs down the free side of the phone, and the first slide's background flows across both. An odd last slide uses the Big text layout.</div>
+          <div class="control-row hidden" id="titleAlignRow" style="margin-top: 8px;">
+            <span>Headline alignment</span>
+            <select id="titleAlignSelect" style="width: auto;">
+              <option value="left">Left</option>
+              <option value="center">Centre</option>
+            </select>
+          </div>
+        </div>
+
         <div class="control-group">
           <div class="control-row"><span>Marketing Headline</span></div>
           <input type="text" id="slideHeadlineInput" value="Level Up Your Workflow" />
@@ -1146,6 +1190,14 @@
           <div class="control-row">
             <span>Canvas Theme</span>
             <span class="control-val" id="themeNameText">Pea Pod</span>
+          </div>
+          <label class="checkbox-row slide-theme-row">
+            <input type="checkbox" id="slideOwnThemeToggle" />
+            <span id="slideOwnThemeLabel">Give Slide 1 its own background</span>
+          </label>
+          <div class="slide-theme-actions">
+            <button id="varyThemesBtn" class="btn-sm" type="button" title="Give every slide a different background from the same colour family">Vary colours across slides</button>
+            <button id="sameThemeBtn" class="btn-sm" type="button">Use one background for all</button>
           </div>
           <div id="themeSwatches" class="swatch-groups" role="radiogroup" aria-label="Canvas theme"></div>
 
@@ -1326,7 +1378,9 @@
       subSize: 100,
       headColor: null, // null = follow the theme
       subColor: null,
-      fontForSub: false
+      fontForSub: false,
+      layout: 'classic',
+      titleAlign: 'left'
     };
 
     /* =========================================================================
@@ -1602,13 +1656,13 @@
       return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
     }
 
-    function resolveTheme(id) {
+    function resolveTheme(id, custom = customTheme) {
       if (id !== 'custom') return THEMES[id] || THEMES.peapod;
-      const stops = customTheme.mode === 'solid' ? [customTheme.a, customTheme.a] : [customTheme.a, customTheme.b];
+      const stops = custom.mode === 'solid' ? [custom.a, custom.a] : [custom.a, custom.b];
       const lum = (hexLuminance(stops[0]) + hexLuminance(stops[1])) / 2;
       const light = lum > 0.4;
       return {
-        id: 'custom', name: 'Custom', angle: customTheme.angle, stops,
+        id: 'custom', name: 'Custom', angle: custom.angle, stops,
         text: light ? '#111827' : '#ffffff',
         sub: light ? '#374151' : '#cbd5e1'
       };
@@ -1680,22 +1734,61 @@
       }
     }
 
+    /* Per-slide backgrounds: a slide's `theme` is null (it follows the shared
+       background) or { id, custom } (its own). The swatches and custom-colour
+       controls edit whichever one the active slide uses. */
+    function activeSlide() {
+      return state.slides[state.activeSlideIdx];
+    }
+
+    function activeThemeSel() {
+      const s = activeSlide();
+      return s && s.theme ? s.theme : { id: state.theme, custom: customTheme };
+    }
+
+    function slideTheme(slide) {
+      return slide && slide.theme ? resolveTheme(slide.theme.id, slide.theme.custom) : resolveTheme(state.theme);
+    }
+
     function selectTheme(id) {
-      state.theme = id;
-      document.querySelectorAll('#themeSwatches .swatch').forEach(b =>
-        b.setAttribute('aria-checked', String(b.dataset.theme === id)));
-      document.getElementById('themeNameText').textContent = id === 'custom' ? 'Custom' : THEMES[id].name;
-      document.getElementById('customThemePanel').classList.toggle('hidden-panel', id !== 'custom');
+      const s = activeSlide();
+      if (s && s.theme) s.theme.id = id;
+      else state.theme = id;
       if (prefsReady) {
         // A new theme brings its own text colours.
         state.headColor = null;
         state.subColor = null;
       }
+      syncThemeUI();
       refreshScreenshotUI();
     }
 
+    // Shows the active slide's background in the swatches, name and custom-colour controls.
+    function syncThemeUI() {
+      const sel = activeThemeSel();
+      const own = !!(activeSlide() && activeSlide().theme);
+      document.querySelectorAll('#themeSwatches .swatch').forEach(b =>
+        b.setAttribute('aria-checked', String(b.dataset.theme === sel.id)));
+      const name = sel.id === 'custom' ? 'Custom' : THEMES[sel.id].name;
+      document.getElementById('themeNameText').textContent = own ? `${name} (Slide ${state.activeSlideIdx + 1} only)` : name;
+      document.getElementById('customThemePanel').classList.toggle('hidden-panel', sel.id !== 'custom');
+      document.getElementById('slideOwnThemeToggle').checked = own;
+      document.getElementById('slideOwnThemeLabel').textContent = `Give Slide ${state.activeSlideIdx + 1} its own background`;
+      const c = sel.custom;
+      document.getElementById('customColorA').value = c.a;
+      document.getElementById('customColorB').value = c.b;
+      document.getElementById('customAngle').value = c.angle;
+      document.getElementById('customAngleVal').textContent = `${c.angle}°`;
+      document.querySelector(`input[name="customMode"][value="${c.mode}"]`).checked = true;
+      const gradient = c.mode === 'gradient';
+      document.getElementById('customColorB').classList.toggle('hidden', !gradient);
+      document.getElementById('customAngleRow').classList.toggle('hidden', !gradient);
+      document.getElementById('customAngle').classList.toggle('hidden', !gradient);
+      updateCustomSwatch();
+    }
+
     function syncTextColorPickers() {
-      const t = themeColors(resolveTheme(state.theme));
+      const t = themeColors(slideTheme(activeSlide()));
       document.getElementById('headColorPicker').value = state.headColor || t.text;
       document.getElementById('subColorPicker').value = state.subColor || t.sub;
     }
@@ -1704,7 +1797,7 @@
     function updateCustomSwatch() {
       const b = document.querySelector('#themeSwatches [data-theme="custom"]');
       if (!b) return;
-      b.style.background = themeCss(resolveTheme('custom'));
+      b.style.background = themeCss(resolveTheme('custom', activeThemeSel().custom));
     }
 
     /* =========================================================================
@@ -1767,80 +1860,37 @@
       ctx.restore();
     }
 
-    function renderScreenshotSlide(canvas, slide, width, height) {
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      const bezel = document.getElementById('bezelSelect').value;
-      const theme = resolveTheme(state.theme);
+    function slideStyle(slide) {
+      const theme = slideTheme(slide);
       const themeCols = themeColors(theme);
-      const colors = { text: state.headColor || themeCols.text, sub: state.subColor || themeCols.sub };
       const headFont = FONT_BY_ID[state.font] || FONTS[0];
       const subFont = state.fontForSub ? headFont : FONTS[0];
-      const headWeight = headFont.id === 'system' ? 800 : headFont.weight;
-      const subWeight = subFont.id === 'system' ? 500 : subFont.weight;
-      paintThemeBackground(ctx, theme, width, height);
+      return {
+        theme,
+        colors: { text: state.headColor || themeCols.text, sub: state.subColor || themeCols.sub },
+        headFont,
+        subFont,
+        headWeight: headFont.id === 'system' ? 800 : headFont.weight,
+        subWeight: subFont.id === 'system' ? 500 : subFont.weight
+      };
+    }
 
-      const isLandscape = width > height;
-
-      const headScale = state.headSize / 100;
-      const subScale = state.subSize / 100;
-
-      if (isLandscape) {
-        // Stack headline + subheadline and centre the block vertically.
-        const maxW = width * 0.56;
-        const headText = slide.headline || 'App Headline';
-        ctx.textBaseline = 'alphabetic';
-        ctx.textAlign = 'left';
-        // The banner is short, so shrink both sizes together until the text block fits.
-        let fit = 1, hPx, sPx, gap, blockH;
-        for (let i = 0; i < 12; i++) {
-          hPx = height * 0.11 * headScale * fit;
-          sPx = height * 0.065 * subScale * fit;
-          gap = sPx * 0.9;
-          ctx.font = canvasFont(headFont, headWeight, hPx);
-          const hLines = wrapLines(ctx, headText, maxW).length;
-          ctx.font = canvasFont(subFont, subWeight, sPx);
-          const sLines = slide.subheadline ? wrapLines(ctx, slide.subheadline, maxW).length : 0;
-          blockH = hLines * hPx * 1.15 + (sLines ? gap + sLines * sPx * 1.15 : 0);
-          if (blockH <= height * 0.84) break;
-          fit *= 0.9;
-        }
-        const top = (height - blockH) / 2;
-
-        ctx.fillStyle = colors.text;
-        ctx.font = canvasFont(headFont, headWeight, hPx);
-        const lastHead = drawWrapped(ctx, headText, width * 0.06, top + hPx * 0.9, maxW, hPx);
-
-        ctx.fillStyle = colors.sub;
-        ctx.font = canvasFont(subFont, subWeight, sPx);
-        drawWrapped(ctx, slide.subheadline, width * 0.06, lastHead + hPx * 0.25 + gap + sPx * 0.9, maxW, sPx);
-
-        if (state.sourceImg) {
-          const iconSize = height * 0.46;
-          drawStyledIcon(ctx, state.sourceImg, width - iconSize - width * 0.08, (height - iconSize) / 2, iconSize);
-        }
-        return;
-      }
-
-      const headSize = width * 0.072 * headScale;
-      const subSize = width * 0.042 * subScale;
-      // Text stacks from the top; the device frame starts below it and keeps its bottom edge.
+    // Draws a centred headline + subheadline from topY; returns the last subheadline baseline.
+    function drawTextBlock(ctx, slide, st, cx, maxW, topY, headPx, subPx) {
       ctx.textAlign = 'center';
-      ctx.fillStyle = colors.text;
-      ctx.font = canvasFont(headFont, headWeight, headSize);
-      const lastHead = drawWrapped(ctx, slide.headline, width / 2, height * 0.05 + headSize, width * 0.88, headSize);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = st.colors.text;
+      ctx.font = canvasFont(st.headFont, st.headWeight, headPx);
+      const lastHead = drawWrapped(ctx, slide.headline, cx, topY + headPx, maxW, headPx);
+      ctx.fillStyle = st.colors.sub;
+      ctx.font = canvasFont(st.subFont, st.subWeight, subPx);
+      return drawWrapped(ctx, slide.subheadline, cx, lastHead + subPx * 1.5, maxW * 0.98, subPx);
+    }
 
-      ctx.fillStyle = colors.sub;
-      ctx.font = canvasFont(subFont, subWeight, subSize);
-      const subY = drawWrapped(ctx, slide.subheadline, width / 2, lastHead + subSize * 1.5, width * 0.86, subSize);
-
-      const frameW = width * 0.78;
-      const frameY = Math.max(height * 0.2, subY + height * 0.035);
-      const frameH = height * 0.95 - frameY;
-      const frameX = (width - frameW) / 2;
-      const radius = width * 0.06;
-
+    // Draws the device frame with the screenshot filling it. refW sets bezel and label sizes.
+    function drawDevice(ctx, img, frameX, frameY, frameW, frameH, refW) {
+      const bezel = document.getElementById('bezelSelect').value;
+      const radius = frameW * 0.077;
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(frameX, frameY, frameW, frameH, radius);
@@ -1848,29 +1898,239 @@
       ctx.fill();
 
       if (bezel !== 'frameless') {
-        ctx.lineWidth = Math.max(8, width * 0.016);
+        ctx.lineWidth = Math.max(8, refW * 0.016);
         ctx.strokeStyle = bezel === 'silver' ? '#cbd5e1' : '#1e293b';
         ctx.stroke();
       }
 
       ctx.clip();
-      if (slide.img) {
-        const scale = Math.max(frameW / slide.img.naturalWidth, frameH / slide.img.naturalHeight);
-        const dw = slide.img.naturalWidth * scale;
-        const dh = slide.img.naturalHeight * scale;
-        ctx.drawImage(slide.img, frameX + (frameW - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
+      if (img) {
+        const scale = Math.max(frameW / img.naturalWidth, frameH / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, frameX + (frameW - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
       } else {
         ctx.fillStyle = '#131c2e';
         ctx.fillRect(frameX, frameY, frameW, frameH);
         if (state.sourceImg) {
           const logoS = frameW * 0.34;
-          drawStyledIcon(ctx, state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameH * 0.28, logoS);
+          drawStyledIcon(ctx, state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameW * 0.58, logoS);
         }
         ctx.fillStyle = '#a3e635'; // sits on the dark empty screen, so it stays lime
-        ctx.font = `700 ${Math.round(width * 0.04)}px monospace`;
-        ctx.fillText('UPLOAD SCREENSHOT ABOVE', width / 2, frameY + frameH * 0.62);
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${Math.round(refW * 0.04)}px monospace`;
+        ctx.fillText('UPLOAD SCREENSHOT ABOVE', frameX + frameW / 2, frameY + frameW * 1.3);
       }
       ctx.restore();
+    }
+
+    // Height-to-width of the phone: the screenshot's own shape, or the canvas shape when empty.
+    function deviceAspect(img, width, height) {
+      return img ? img.naturalHeight / img.naturalWidth : height / width;
+    }
+
+    function renderFeatureGraphic(ctx, slide, st, width, height) {
+      // Stack headline + subheadline and centre the block vertically.
+      const maxW = width * 0.56;
+      const headText = slide.headline || 'App Headline';
+      const headScale = state.headSize / 100;
+      const subScale = state.subSize / 100;
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      // The banner is short, so shrink both sizes together until the text block fits.
+      let fit = 1, hPx, sPx, gap, blockH;
+      for (let i = 0; i < 12; i++) {
+        hPx = height * 0.11 * headScale * fit;
+        sPx = height * 0.065 * subScale * fit;
+        gap = sPx * 0.9;
+        ctx.font = canvasFont(st.headFont, st.headWeight, hPx);
+        const hLines = wrapLines(ctx, headText, maxW).length;
+        ctx.font = canvasFont(st.subFont, st.subWeight, sPx);
+        const sLines = slide.subheadline ? wrapLines(ctx, slide.subheadline, maxW).length : 0;
+        blockH = hLines * hPx * 1.15 + (sLines ? gap + sLines * sPx * 1.15 : 0);
+        if (blockH <= height * 0.84) break;
+        fit *= 0.9;
+      }
+      const top = (height - blockH) / 2;
+
+      ctx.fillStyle = st.colors.text;
+      ctx.font = canvasFont(st.headFont, st.headWeight, hPx);
+      const lastHead = drawWrapped(ctx, headText, width * 0.06, top + hPx * 0.9, maxW, hPx);
+
+      ctx.fillStyle = st.colors.sub;
+      ctx.font = canvasFont(st.subFont, st.subWeight, sPx);
+      drawWrapped(ctx, slide.subheadline, width * 0.06, lastHead + hPx * 0.25 + gap + sPx * 0.9, maxW, sPx);
+
+      if (state.sourceImg) {
+        const iconSize = height * 0.46;
+        drawStyledIcon(ctx, state.sourceImg, width - iconSize - width * 0.08, (height - iconSize) / 2, iconSize);
+      }
+    }
+
+    // Renders one slide. layout: 'classic' or 'bigtext' (panoramic pairs use renderPanoramaPair).
+    function renderScreenshotSlide(canvas, slide, width, height, layout = 'classic') {
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const st = slideStyle(slide);
+      paintThemeBackground(ctx, st.theme, width, height);
+
+      if (width > height) {
+        renderFeatureGraphic(ctx, slide, st, width, height);
+        return;
+      }
+
+      const headScale = state.headSize / 100;
+      const subScale = state.subSize / 100;
+
+      if (layout === 'bigtext') {
+        // Bigger text gets the top third; the phone starts lower and runs off the bottom edge.
+        const subY = drawTextBlock(ctx, slide, st, width / 2, width * 0.88, height * 0.06,
+          width * 0.095 * headScale, width * 0.052 * subScale);
+        const frameW = width * 0.8;
+        const frameY = Math.max(height * 0.27, subY + height * 0.045);
+        const frameH = frameW * deviceAspect(slide.img, width, height);
+        drawDevice(ctx, slide.img, (width - frameW) / 2, frameY, frameW, frameH, width);
+        return;
+      }
+
+      // Classic: text stacks from the top; the device frame starts below it and keeps its bottom edge.
+      const subY = drawTextBlock(ctx, slide, st, width / 2, width * 0.88, height * 0.05,
+        width * 0.072 * headScale, width * 0.042 * subScale);
+      const frameW = width * 0.78;
+      const frameY = Math.max(height * 0.2, subY + height * 0.035);
+      const frameH = height * 0.95 - frameY;
+      drawDevice(ctx, slide.img, (width - frameW) / 2, frameY, frameW, frameH, width);
+    }
+
+    // Lays out headline + subheadline from topY. Lines that would sit level with the phone
+    // (below sideFromY) move into the narrower side column, so text flows down beside it.
+    // Returns the lines to draw and how far down the text reaches.
+    function flowText(ctx, slide, st, headPx, subPx, topY, fullBox, sideBox, sideFromY) {
+      const lines = [];
+      const boxAt = (baseline, px) => (baseline + px * 0.25 > sideFromY ? sideBox : fullBox);
+      const flow = (text, font, weight, px, color, firstBaseline) => {
+        ctx.font = canvasFont(font, weight, px);
+        const lh = px * 1.15;
+        let y = firstBaseline;
+        let line = '';
+        for (const w of String(text || '').split(/\s+/).filter(Boolean)) {
+          const test = line ? line + ' ' + w : w;
+          if (line && ctx.measureText(test).width > boxAt(y, px).maxW) {
+            lines.push({ text: line, font: ctx.font, color, y, box: boxAt(y, px) });
+            y += lh;
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push({ text: line, font: ctx.font, color, y, box: boxAt(y, px) });
+        return line ? y : y - lh;
+      };
+      const lastHead = flow(slide.headline, st.headFont, st.headWeight, headPx, st.colors.text, topY + headPx);
+      const lastSub = slide.subheadline
+        ? flow(slide.subheadline, st.subFont, st.subWeight, subPx, st.colors.sub, lastHead + subPx * 1.5)
+        : lastHead;
+      return { lines, bottom: lastSub + subPx * 0.3 };
+    }
+
+    // Renders two slides as one double-width canvas: one background (the first slide's), each headline over
+    // its own half, and one phone straddling the join; subheadlines run down the free side
+    // of the phone. Export cuts it into two images.
+    function renderPanoramaPair(canvas, a, b, width, height) {
+      canvas.width = width * 2;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const st = slideStyle(a);
+      paintThemeBackground(ctx, st.theme, width * 2, height);
+
+      const img = a.img || b.img;
+      const margin = width * 0.07;
+      const gap = width * 0.06;
+      // Equal space above the headline and between the headline and the phone.
+      const space = height * 0.045;
+      const fullW = width - margin * 2;
+      const fulls = state.titleAlign === 'center'
+        ? [{ x: width * 0.5, maxW: fullW, align: 'center' }, { x: width * 1.5, maxW: fullW, align: 'center' }]
+        : [{ x: margin, maxW: fullW }, { x: width + margin, maxW: fullW }];
+      ctx.textBaseline = 'alphabetic';
+
+      // Real ink extent of a headline: top of its first line to the bottom of its last.
+      const inkTopOffset = (laid) => {
+        const l = laid.lines[0];
+        if (!l) return 0;
+        ctx.font = l.font;
+        return ctx.measureText(l.text).actualBoundingBoxAscent;
+      };
+      const inkBottomOffset = (laid) => {
+        const l = laid.lines[laid.lines.length - 1];
+        if (!l) return 0;
+        ctx.font = l.font;
+        return ctx.measureText(l.text).actualBoundingBoxDescent;
+      };
+
+      // Fit the headlines (same size on both halves) so they never push the phone too small.
+      let headPx = width * 0.09 * state.headSize / 100, heads, headBottom;
+      for (let n = 0; n < 15; n++) {
+        heads = [a, b].map((slide, i) => {
+          const probe = flowText(ctx, { headline: slide.headline }, st, headPx, 0, 0, fulls[i], fulls[i], Infinity);
+          // Shift so the ink of the first line starts exactly `space` below the top edge.
+          const firstBaseline = probe.lines.length ? probe.lines[0].y : headPx;
+          const shift = space + inkTopOffset(probe) - firstBaseline;
+          probe.lines.forEach(l => { l.y += shift; });
+          const last = probe.lines[probe.lines.length - 1];
+          probe.inkBottom = last ? last.y + inkBottomOffset(probe) : space;
+          return probe;
+        });
+        headBottom = Math.max(...heads.map(h => h.inkBottom));
+        if (headBottom <= height * 0.3) break;
+        headPx *= 0.92;
+      }
+
+      // The taller headline of the pair sets the phone's top; the phone shrinks to keep its
+      // bottom margin, so both halves always share the same phone.
+      const aspect = deviceAspect(img, width, height);
+      const frameY = headBottom + space;
+      let frameH = height * 0.955 - frameY;
+      let frameW = Math.min(width * 0.8, frameH / aspect);
+      frameH = frameW * aspect;
+      drawDevice(ctx, img, width - frameW / 2, frameY, frameW, frameH, width);
+
+      // Subheadline: left-aligned in the free column beside the phone, starting level with its top.
+      const colW = width - frameW / 2 - margin - gap;
+      const sides = [{ x: margin, maxW: colW }, { x: width + frameW / 2 + gap, maxW: colW }];
+
+      const draw = (lines) => {
+        for (const l of lines) {
+          ctx.font = l.font;
+          ctx.fillStyle = l.color;
+          ctx.textAlign = l.box.align || 'left';
+          ctx.fillText(l.text, l.box.x, l.y, l.box.maxW);
+        }
+      };
+      [a, b].forEach((slide, i) => {
+        draw(heads[i].lines);
+        // Shrink the subheadline if it would run off the bottom.
+        let subPx = width * 0.055 * state.subSize / 100, sub;
+        for (let n = 0; n < 15; n++) {
+          // Fake an empty headline so the subheadline's first baseline lands at the phone's top.
+          sub = flowText(ctx, { headline: '', subheadline: slide.subheadline }, st, 0, subPx,
+            frameY - subPx * 1.5 + subPx * 0.75, sides[i], sides[i], -Infinity);
+          if (sub.bottom <= height * 0.96) break;
+          subPx *= 0.92;
+        }
+        draw(sub.lines);
+      });
+    }
+
+    function isPanorama(w, h) {
+      return state.layout === 'panorama' && h > w;
+    }
+
+    // Index of the pair's first slide, or -1 when this slide has no partner (odd last slide).
+    function pairStart(idx) {
+      const start = idx - (idx % 2);
+      return start + 1 < state.slides.length ? start : -1;
     }
 
     function getSelectedPresetDims() {
@@ -1883,8 +2143,12 @@
       container.innerHTML = '';
       state.slides.forEach((s, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'slide-pill' + (idx === state.activeSlideIdx ? ' active' : '');
+        btn.className = 'slide-pill' + (idx === state.activeSlideIdx ? ' active' : '') + (s.theme ? ' own-theme' : '');
         btn.textContent = `Slide ${idx + 1}`;
+        if (s.theme) {
+          btn.style.setProperty('--pill-swatch', slideTheme(s).stops[0]);
+          btn.title = 'Has its own background';
+        }
         btn.onclick = () => {
           state.activeSlideIdx = idx;
           refreshScreenshotUI();
@@ -1899,9 +2163,36 @@
       const { w, h } = getSelectedPresetDims();
       document.getElementById('screenDimLabel').textContent = `Output Export Size: ${w} × ${h} px`;
 
+      const landscape = w > h;
+      document.getElementById('layoutGroup').classList.toggle('hidden', landscape);
+      document.getElementById('panoramaHint').classList.toggle('hidden', state.layout !== 'panorama');
+      document.getElementById('titleAlignRow').classList.toggle('hidden', state.layout !== 'panorama');
+
       const previewCanvas = document.getElementById('screenshotPreviewCanvas');
-      const scale = 460 / Math.max(w, h);
-      renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale));
+      const start = isPanorama(w, h) ? pairStart(state.activeSlideIdx) : -1;
+      if (start >= 0) {
+        // Show the whole pair, with a dashed line where the two images will be cut apart.
+        const scale = 460 / Math.max(w * 2, h);
+        const pw = Math.round(w * scale), ph = Math.round(h * scale);
+        renderPanoramaPair(previewCanvas, state.slides[start], state.slides[start + 1], pw, ph);
+        const ctx = previewCanvas.getContext('2d');
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.beginPath();
+        ctx.moveTo(pw + 0.5, 0);
+        ctx.lineTo(pw + 0.5, ph);
+        ctx.stroke();
+        ctx.restore();
+        document.getElementById('screenDimLabel').textContent =
+          `Slides ${start + 1} + ${start + 2}, exported as two ${w} × ${h} px images`;
+      } else {
+        const scale = 460 / Math.max(w, h);
+        const layout = state.layout === 'classic' ? 'classic' : 'bigtext';
+        renderScreenshotSlide(previewCanvas, current, Math.round(w * scale), Math.round(h * scale), layout);
+      }
+      syncThemeUI();
       syncTextColorPickers();
       savePrefs();
     }
@@ -1912,13 +2203,32 @@
       const offscreen = document.createElement('canvas');
       const files = [];
 
-      for (let idx = 0; idx < state.slides.length; idx++) {
-        renderScreenshotSlide(offscreen, state.slides[idx], w, h);
+      const half = document.createElement('canvas');
+      const fileFor = async (idx, canvas) => {
         const num = String(idx + 1).padStart(2, '0');
         files.push({
           path: `screenshots/${num}_screen_${w}x${h}.png`,
-          data: await canvasToOpaquePng(offscreen)
+          data: await canvasToOpaquePng(canvas)
         });
+      };
+
+      for (let idx = 0; idx < state.slides.length; idx++) {
+        if (isPanorama(w, h) && pairStart(idx) === idx) {
+          // Render the pair once, then cut it into a left and a right image.
+          renderPanoramaPair(offscreen, state.slides[idx], state.slides[idx + 1], w, h);
+          half.width = w;
+          half.height = h;
+          const hctx = half.getContext('2d');
+          for (let side = 0; side < 2; side++) {
+            hctx.drawImage(offscreen, side * w, 0, w, h, 0, 0, w, h);
+            await fileFor(idx + side, half);
+          }
+          idx++;
+          continue;
+        }
+        const layout = state.layout === 'classic' ? 'classic' : 'bigtext';
+        renderScreenshotSlide(offscreen, state.slides[idx], w, h, layout);
+        await fileFor(idx, offscreen);
       }
 
       const zipBlob = createZipBlob(files);
@@ -2044,23 +2354,63 @@
     }
 
     document.getElementById('loadSampleIconBtn').addEventListener('click', initSample);
-    document.getElementById('customColorA').addEventListener('input', (e) => { customTheme.a = e.target.value; updateCustomSwatch(); refreshScreenshotUI(); });
-    document.getElementById('customColorB').addEventListener('input', (e) => { customTheme.b = e.target.value; updateCustomSwatch(); refreshScreenshotUI(); });
+    document.getElementById('customColorA').addEventListener('input', (e) => { activeThemeSel().custom.a = e.target.value; updateCustomSwatch(); refreshScreenshotUI(); });
+    document.getElementById('customColorB').addEventListener('input', (e) => { activeThemeSel().custom.b = e.target.value; updateCustomSwatch(); refreshScreenshotUI(); });
     document.getElementById('customAngle').addEventListener('input', (e) => {
-      customTheme.angle = Number(e.target.value);
-      document.getElementById('customAngleVal').textContent = `${customTheme.angle}°`;
+      const c = activeThemeSel().custom;
+      c.angle = Number(e.target.value);
+      document.getElementById('customAngleVal').textContent = `${c.angle}°`;
       updateCustomSwatch();
       refreshScreenshotUI();
     });
     document.querySelectorAll('input[name="customMode"]').forEach(r => r.addEventListener('change', (e) => {
-      customTheme.mode = e.target.value;
-      const gradient = customTheme.mode === 'gradient';
+      const c = activeThemeSel().custom;
+      c.mode = e.target.value;
+      const gradient = c.mode === 'gradient';
       document.getElementById('customColorB').classList.toggle('hidden', !gradient);
       document.getElementById('customAngleRow').classList.toggle('hidden', !gradient);
       document.getElementById('customAngle').classList.toggle('hidden', !gradient);
       updateCustomSwatch();
       refreshScreenshotUI();
     }));
+
+    document.getElementById('layoutSelect').addEventListener('change', (e) => {
+      state.layout = e.target.value;
+      refreshScreenshotUI();
+    });
+
+    document.getElementById('titleAlignSelect').addEventListener('change', (e) => {
+      state.titleAlign = e.target.value;
+      refreshScreenshotUI();
+    });
+
+    document.getElementById('slideOwnThemeToggle').addEventListener('change', (e) => {
+      const s = activeSlide();
+      // Start from the shared background, so ticking the box changes nothing until a swatch is picked.
+      s.theme = e.target.checked ? { id: state.theme, custom: { ...customTheme } } : null;
+      syncThemeUI();
+      refreshScreenshotUI();
+    });
+
+    // Gives each slide the next theme in the shared theme's colour family.
+    document.getElementById('varyThemesBtn').addEventListener('click', () => {
+      const group = THEME_GROUPS.find(g => g.themes.some(t => t.id === state.theme)) || THEME_GROUPS[1];
+      const ids = group.themes.map(t => t.id);
+      const first = Math.max(0, ids.indexOf(state.theme));
+      state.slides.forEach((s, i) => {
+        s.theme = { id: ids[(first + i) % ids.length], custom: { ...customTheme } };
+      });
+      state.headColor = null;
+      state.subColor = null;
+      syncThemeUI();
+      refreshScreenshotUI();
+    });
+
+    document.getElementById('sameThemeBtn').addEventListener('click', () => {
+      state.slides.forEach(s => { s.theme = null; });
+      syncThemeUI();
+      refreshScreenshotUI();
+    });
 
     document.getElementById('fontForSubToggle').addEventListener('change', (e) => {
       state.fontForSub = e.target.checked;
@@ -2089,6 +2439,8 @@
         headColor: state.headColor,
         subColor: state.subColor,
         bezel: document.getElementById('bezelSelect').value,
+        layout: state.layout,
+        titleAlign: state.titleAlign,
         preset: document.getElementById('devicePresetSelect').value
       };
     }
@@ -2100,6 +2452,10 @@
       };
       setSelect('bezelSelect', p.bezel);
       setSelect('devicePresetSelect', p.preset);
+      setSelect('layoutSelect', p.layout);
+      state.layout = document.getElementById('layoutSelect').value;
+      setSelect('titleAlignSelect', p.titleAlign);
+      state.titleAlign = document.getElementById('titleAlignSelect').value;
       if (p.custom) {
         const c = p.custom;
         if (/^#[0-9a-f]{6}$/i.test(c.a)) customTheme.a = c.a;
