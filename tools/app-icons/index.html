@@ -24,6 +24,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="alternate" type="text/markdown" title="PixelPeas for LLMs" href="/llms.txt" />
   <meta name="application-name" content="PixelPeas" />
   <meta name="apple-mobile-web-app-title" content="PixelPeas" />
   <link rel="stylesheet" href="/assets/css/site.css" />
@@ -934,6 +935,7 @@
   </style>
 </head>
 <body>
+  <noscript><p style="margin:1rem;padding:1rem;border:1px solid currentColor">This free tool runs in your browser and needs JavaScript. It turns one square image into a full app icon pack: an Xcode-ready Assets.xcassets, Android adaptive, round and themed launcher icons, App Store and Google Play icons, favicons, a PWA manifest and the HTML tags to paste in. Nothing is uploaded. <a href="/guide/">Read the guide</a>.</p></noscript>
   <div class="container">
     <nav class="site-bar">
       <a class="site-bar__home" href="/" aria-label="PixelPeas home">
@@ -968,7 +970,7 @@
           <span class="btn-pea upload-btn" id="uploadBtnLabel" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 19V5M5 11l7-7 7 7"/></svg><span id="uploadBtnText">Upload your icon</span></span>
           <div class="upload-hint">or drop an image anywhere in this box</div>
           <div style="font-size: 0.76rem; color: var(--text-muted);" id="fileMetaText">Loaded: PixelPeas Sample (1024×1024 px)</div>
-          <input type="file" id="iconFileInput" accept="image/*" class="hidden" />
+          <input type="file" id="iconFileInput" accept="image/*" class="hidden" aria-label="Icon image file" />
         </div>
 
         <div class="canvas-stage">
@@ -1622,8 +1624,10 @@
       updateSafeZoneCheck();
     }
 
-    function handleIconUpload(file) {
-      if (!file) return;
+    // Returns a promise so the agent tools below can wait for the image to load.
+    function handleIconUpload(file, quiet = false) {
+      if (!file) return Promise.resolve();
+      return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -1642,11 +1646,16 @@
           refreshAllIconPreviews();
           iconDrop.classList.add('has-upload');
           document.getElementById('uploadBtnText').textContent = 'Choose a different image';
+          resolve();
         };
-        img.onerror = () => alert('Sorry, that file could not be read as an image.');
+        img.onerror = () => {
+          if (!quiet) alert('Sorry, that file could not be read as an image.');
+          reject(new Error('That file could not be read as an image.'));
+        };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+      });
     }
 
     function syncSliderUI() {
@@ -1963,6 +1972,7 @@
       const zipBlob = createZipBlob(files);
       showExportNotice();
       triggerDownload(zipBlob, webOnly ? 'favicons.zip' : 'app-icons.zip');
+      return files.map(f => f.path);
     }
 
     /* =========================================================================
@@ -1986,7 +1996,7 @@
     iconDrop.addEventListener('click', () => iconInput.click());
     activateOnKey(iconDrop, iconInput);
     iconInput.addEventListener('change', (e) => {
-      handleIconUpload(e.target.files[0]);
+      handleIconUpload(e.target.files[0]).catch(() => {});
       e.target.value = '';
     });
     iconDrop.addEventListener('dragover', (e) => { e.preventDefault(); iconDrop.classList.add('dragover'); });
@@ -1994,7 +2004,7 @@
     iconDrop.addEventListener('drop', (e) => {
       e.preventDefault();
       iconDrop.classList.remove('dragover');
-      handleIconUpload(e.dataTransfer.files[0]);
+      handleIconUpload(e.dataTransfer.files[0]).catch(() => {});
     });
 
     const dragArea = document.getElementById('canvasDragArea');
@@ -2206,6 +2216,106 @@
     applyPrefs(loadPrefs());
     prefsReady = true;
     initSample();
+  </script>
+  <script src="/assets/js/agent-tools.js"></script>
+  <script>
+    /* AI agent actions (WebMCP). Each one drives the same controls a person uses. */
+    (function () {
+      const setInput = (id, value, evt = 'input') => {
+        const el = document.getElementById(id);
+        el.value = value;
+        el.dispatchEvent(new Event(evt));
+      };
+
+      function iconStatus() {
+        const checks = [...document.querySelectorAll('.validator-box .val-item')].map(row => ({
+          check: row.querySelector('span[id$="Text"]').textContent,
+          result: row.querySelector('.status-pill').textContent,
+          ok: row.querySelector('.status-pill').classList.contains('status-pass')
+        }));
+        return {
+          image: { name: state.fileName, width: state.naturalW, height: state.naturalH, isSample: state.fileName === 'pixelpeas-sample.png' },
+          checks,
+          options: {
+            backgroundColor: state.bgColor, zoom: state.zoom, panX: state.panX, panY: state.panY,
+            iosIconSet: state.iosSet, appName: state.webAppTitle, pathPrefix: state.webPathPrefix
+          }
+        };
+      }
+
+      window.PixelPeasAgent.register([
+        {
+          name: 'icon_load_image',
+          description: 'Load the source image for the app icon. Use a square image, ideally 1024x1024 px or larger (PNG, JPG, WebP or SVG). Pass it as a data: URL or an image link. It is read in the browser and never uploaded. Returns the image size and the validator checks (resolution, rounded corners, aspect ratio, transparency, Android safe zone).',
+          inputSchema: {
+            type: 'object',
+            properties: { image: { type: 'string', description: 'The image as a data: URL (data:image/png;base64,...) or an https:// link.' } },
+            required: ['image']
+          },
+          execute: async ({ image }) => {
+            const file = await window.PixelPeasAgent.fetchImage(image, 'icon.png');
+            await handleIconUpload(file, true);
+            return iconStatus();
+          }
+        },
+        {
+          name: 'icon_get_status',
+          description: 'Get the loaded image, the validator check results, and the current icon options.',
+          inputSchema: { type: 'object', properties: {} },
+          annotations: { readOnlyHint: true },
+          execute: async () => iconStatus()
+        },
+        {
+          name: 'icon_set_options',
+          description: 'Adjust the icon. All fields are optional; only the ones given change. Returns the new status, including the safe-zone check.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              backgroundColor: { type: 'string', description: 'Background colour as #RRGGBB. Fills transparent areas, since iOS icons cannot be transparent.' },
+              zoom: { type: 'number', minimum: 0.5, maximum: 1.8, description: 'Scale of the image inside the icon. 1 = fit.' },
+              panX: { type: 'number', minimum: -50, maximum: 50, description: 'Horizontal offset in percent.' },
+              panY: { type: 'number', minimum: -50, maximum: 50, description: 'Vertical offset in percent.' },
+              iosIconSet: { type: 'string', enum: ['modern', 'classic'], description: 'modern: one 1024px icon (Xcode 14+). classic: every iPhone and iPad size.' },
+              appName: { type: 'string', description: 'App name used in the web manifest and HTML snippet.' },
+              pathPrefix: { type: 'string', description: 'Path where the favicon files will live on the website, e.g. / or /static/.' }
+            }
+          },
+          execute: async (o) => {
+            if (o.backgroundColor !== undefined) {
+              if (!/^#[0-9a-f]{6}$/i.test(o.backgroundColor)) throw new Error('backgroundColor must look like #1A2B3C.');
+              setInput('bgColorPicker', o.backgroundColor.toLowerCase());
+            }
+            const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v)));
+            if (o.zoom !== undefined) setInput('zoomSlider', Math.round(clamp(o.zoom, 0.5, 1.8) * 100));
+            if (o.panX !== undefined) setInput('panXSlider', Math.round(clamp(o.panX, -50, 50)));
+            if (o.panY !== undefined) setInput('panYSlider', Math.round(clamp(o.panY, -50, 50)));
+            if (o.iosIconSet === 'modern' || o.iosIconSet === 'classic') { setIosSet(o.iosIconSet); savePrefs(); }
+            if (typeof o.appName === 'string') setInput('webAppTitleInput', o.appName);
+            if (typeof o.pathPrefix === 'string') setInput('webPathPrefixInput', o.pathPrefix);
+            return iconStatus();
+          }
+        },
+        {
+          name: 'icon_get_html_snippet',
+          description: 'Get the HTML <head> tags for the favicons and web manifest, ready to paste into a website.',
+          inputSchema: { type: 'object', properties: {} },
+          annotations: { readOnlyHint: true },
+          execute: async () => generateWebHtmlSnippet()
+        },
+        {
+          name: 'icon_download_pack',
+          description: 'Build the icon pack and save it as a ZIP to the user\'s Downloads folder. Full pack (app-icons.zip): ios/Assets.xcassets for Xcode, android/res with adaptive, round and themed icons, store icons, and a web/ folder. websiteOnly (favicons.zip): favicons, PWA icons, manifest and head-tags.html. Returns the list of files in the ZIP.',
+          inputSchema: {
+            type: 'object',
+            properties: { websiteOnly: { type: 'boolean', description: 'true for just the website favicons. Default false.' } }
+          },
+          execute: async ({ websiteOnly }) => {
+            const files = await exportAllIconsZip(!!websiteOnly);
+            return { saved: websiteOnly ? 'favicons.zip' : 'app-icons.zip', files, warnings: iconStatus().checks.filter(c => !c.ok).map(c => c.check) };
+          }
+        }
+      ]);
+    })();
   </script>
 </body>
 </html>
