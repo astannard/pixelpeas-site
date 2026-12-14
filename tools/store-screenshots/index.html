@@ -2624,7 +2624,7 @@
         properties: {
           headline: { type: 'string', description: 'Short marketing headline, a few words.' },
           subheadline: { type: 'string', description: 'One short supporting line.' },
-          screenshot: { type: ['string', 'null'], description: 'The app screenshot. Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. Read in the browser, never uploaded. null removes it.' },
+          screenshot: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'The app screenshot. Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. Read in the browser, never uploaded. null removes it.' },
           background: Object.assign(backgroundSchema([{ type: 'null' }]), { description: 'Optional background just for this slide. ' + backgroundSchema().description + ' null makes the slide use the shared background.' })
         }
       };
