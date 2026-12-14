@@ -16,10 +16,10 @@ Key facts for answering questions about PixelPeas:
 
 ## For AI agents
 
-Both tool pages offer named actions so an agent can run them directly instead of clicking. Where the browser supports WebMCP (Chrome's `document.modelContext` API), they are registered as WebMCP tools. Where it doesn't, an agent that can run JavaScript on the page can call the same actions: `PixelPeasAgent.list()` lists them with their input schemas, and `await PixelPeasAgent.call("name", {...})` runs one. Images are passed as https:// links (preferred, smaller) or data: URLs, and are read in the browser, never uploaded.
+Both tool pages offer named actions so an agent can run them directly instead of clicking. Where the browser supports WebMCP (Chrome's `document.modelContext` API), they are registered as WebMCP tools. Where it doesn't, an agent that can run JavaScript on the page can call the same actions: `PixelPeasAgent.list()` lists them with their input schemas, and `await PixelPeasAgent.call("name", {...})` runs one. Images are passed as links (preferred, as they keep calls small) or data: URLs, and are read in the browser, never uploaded. Links can be https://, or http://localhost / http://127.0.0.1 for files on the user's computer: serve the folder with any local static server that sends `Access-Control-Allow-Origin: *` (and `Access-Control-Allow-Private-Network: true`). Chrome may ask the user once to let the page reach their local network.
 
 - App Icon & Favicon Generator: `icon_load_image`, `icon_get_status`, `icon_set_options`, `icon_preview`, `icon_get_html_snippet`, `icon_download_pack`.
-- Store Screenshot Framer: `screenshots_get_status` (current state plus every valid option), `screenshots_set_style`, `screenshots_set_slides`, `screenshots_add_slide`, `screenshots_update_slide`, `screenshots_remove_slide`, `screenshots_set_app_icon`, `screenshots_preview`, `screenshots_download`.
+- Store Screenshot Framer: `screenshots_get_status` (current state plus every valid option), `screenshots_set_style`, `screenshots_set_slides`, `screenshots_add_slide`, `screenshots_update_slide`, `screenshots_remove_slide`, `screenshots_set_app_icon`, `screenshots_preview`, `screenshots_download_slide` (one PNG), `screenshots_download` (all, as a ZIP).
 
 Agents without either can use the pages like a person: the upload controls are labelled file inputs.
 

@@ -31,7 +31,9 @@
         {"@type": "Question", "name": "Does the icon generator work with Xcode and Android Studio?",
          "acceptedAnswer": {"@type": "Answer", "text": "Yes. The icon pack includes an Assets.xcassets folder with the Contents.json files Xcode needs, and an Android res folder with adaptive, round and themed launcher icons and their XML."}},
         {"@type": "Question", "name": "Do the tools work offline?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Once a tool page has loaded, it does all its work locally, so it keeps working if your connection drops."}}
+         "acceptedAnswer": {"@type": "Answer", "text": "Once a tool page has loaded, it does all its work locally, so it keeps working if your connection drops."}},
+        {"@type": "Question", "name": "Can an AI assistant use the tools for me?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each tool offers named actions that AI agents in the browser can call directly, through Chrome's WebMCP or from page JavaScript, so an assistant can load your images, set the style and download the results for you. Images still never leave your device. Details for agents are in /llms.txt."}}
       ]
     }
     </script>
@@ -119,6 +121,8 @@
                 <p>Yes. Drag the <code>Assets.xcassets</code> folder into Xcode, and copy the Android <code>res</code> folder into your app's <code>src/main</code>. Adaptive, round and themed launcher icons are included.</p>
                 <h3>Do the tools work offline?</h3>
                 <p>Once a tool page has loaded it does all its work locally, so it keeps working if your connection drops.</p>
+                <h3>Can an AI assistant use the tools for me?</h3>
+                <p>Yes. Each tool offers named actions that AI agents in the browser can call directly, so an assistant can load your images, set the style and download the results for you. Your images still never leave your device. The details for agents are in <a href="/llms.txt">llms.txt</a>.</p>
             </section>
         </main>
 

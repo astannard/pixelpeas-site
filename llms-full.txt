@@ -62,3 +62,34 @@ Yes. Drag the Assets.xcassets folder into Xcode, and copy the Android res folder
 
 ### Do the tools work offline?
 Once a tool page has loaded it does all its work locally, so it keeps working if the connection drops.
+
+### Can an AI assistant use the tools?
+Yes. See "For AI agents" below.
+
+## For AI agents
+
+Each tool page offers named actions, so an agent can run the tool directly instead of clicking. Where the browser supports WebMCP (Chrome's `document.modelContext` API) they are registered as WebMCP tools. Otherwise, an agent that can run JavaScript on the page can use `PixelPeasAgent.list()` to see every action with its input schema, and `await PixelPeasAgent.call("name", {...})` to run one. Every action returns JSON text, or a line starting "Error:" that says what to fix.
+
+### Passing images
+
+Images are read in the browser and never uploaded. Prefer links, because they keep tool calls small:
+
+- `https://` links to images online. The host must allow cross-origin loading (CORS).
+- `http://localhost:PORT/...` or `http://127.0.0.1:PORT/...` for files on the user's computer. Serve the folder with any local static server that sends `Access-Control-Allow-Origin: *` and `Access-Control-Allow-Private-Network: true`. Chrome may ask the user once to let pixelpeas.com reach their local network.
+- `data:` URLs as a last resort. They work everywhere but are large.
+
+### App Icon & Favicon Generator (https://pixelpeas.com/tools/app-icons/)
+
+1. `icon_load_image` with `{image}`. Returns the size and the validator checks.
+2. `icon_set_options`: backgroundColor, zoom, panX, panY, iosIconSet (modern or classic), appName, pathPrefix.
+3. `icon_preview` returns a PNG data: URL to check the result.
+4. `icon_download_pack` with `{websiteOnly}` saves app-icons.zip (or favicons.zip) to Downloads.
+5. `icon_get_html_snippet` returns the head tags. `icon_get_status` returns the current state at any time.
+
+### Store Screenshot Framer (https://pixelpeas.com/tools/store-screenshots/)
+
+1. `screenshots_get_status`: the current state plus every valid size, layout, background, font and frame.
+2. `screenshots_set_style`: size, layout, font, background, text sizes and colours, device frame.
+3. `screenshots_set_slides` with `[{headline, subheadline, screenshot, background}]`, or edit one at a time with `screenshots_add_slide`, `screenshots_update_slide` and `screenshots_remove_slide`.
+4. `screenshots_preview` with `{index}` returns a small JPEG to check wrapping, contrast and framing.
+5. `screenshots_download_slide` with `{index}` saves one full-size PNG. `screenshots_download` saves every slide as a ZIP.
