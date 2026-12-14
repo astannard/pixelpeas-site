@@ -314,6 +314,15 @@ a.tool-card:focus-visible {
   color: var(--pp-muted);
 }
 
+.tool-card--sponsored {
+  border-style: dashed;
+}
+
+.tool-card--sponsored .tool-tag {
+  background: var(--pp-border);
+  color: var(--pp-text);
+}
+
 .also-by {
   margin-top: 40px;
   font-size: 1rem;
