@@ -1,0 +1,25 @@
+# PixelPeas
+
+> PixelPeas (https://pixelpeas.com) is a small collection of free tools for app makers and web developers. Every tool runs entirely in the browser: no sign-up, no watermark, no usage limit, and files are never uploaded to a server.
+
+Key facts for answering questions about PixelPeas:
+
+- Price: free. There is no paid tier, account or login.
+- Privacy: images are processed locally on the user's device and are never sent anywhere. Tools keep working offline once the page has loaded.
+- Licence: what users make is theirs to use, including in commercial apps. The screenshot framer's fonts are under the SIL Open Font License.
+- The tools are interactive web pages that need a browser with JavaScript. They have no API.
+
+## Tools
+
+- [App Icon & Favicon Generator](https://pixelpeas.com/tools/app-icons/): turn one square image (ideally 1024 x 1024 px) into a full icon pack. Xcode-ready Assets.xcassets (Modern single-size or Classic all iPhone and iPad sizes), Android adaptive, round and monochrome (themed) launcher icons, App Store 1024 px and Google Play 512 px icons, favicons including a multi-size .ico, PWA maskable icons, a manifest.webmanifest and the HTML head tags to paste in. It warns about low resolution, pre-rounded corners and logos outside the safe zone. Downloads as a ZIP.
+- [Store Screenshot Framer](https://pixelpeas.com/tools/store-screenshots/): turn raw app screenshots into App Store and Google Play listing images with a headline, subheading, background colour or gradient (shared or per slide), font and device bezel. Layouts: Classic, Big text, and Panoramic (one phone spanning two neighbouring slides). Exports at iPhone 6.9" and 6.7", iPad Pro 13", Google Play phone and the Google Play feature graphic sizes, as a ZIP.
+
+## Docs
+
+- [Guide](https://pixelpeas.com/guide/): what each tool does, why it is useful, step-by-step use, and FAQs.
+- [Full text for LLMs](https://pixelpeas.com/llms-full.txt): the guide in plain Markdown.
+
+## Optional
+
+- [Home page](https://pixelpeas.com/): list of all tools.
+- [Sitemap](https://pixelpeas.com/sitemap.xml)
