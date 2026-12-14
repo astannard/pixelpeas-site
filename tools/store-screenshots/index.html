@@ -2602,20 +2602,38 @@
         return status();
       }
 
+      const HEX_PATTERN = '^#[0-9a-fA-F]{6}$';
+      const backgroundSchema = (extra = []) => ({
+        description: 'A theme id (see screenshots_get_status), or custom colours: {"colors": ["#RRGGBB"]} for solid, {"colors": ["#RRGGBB", "#RRGGBB"], "angle": 135} for a gradient.',
+        oneOf: [
+          { type: 'string', enum: Object.keys(THEMES) },
+          {
+            type: 'object',
+            properties: {
+              colors: { type: 'array', items: { type: 'string', pattern: HEX_PATTERN }, minItems: 1, maxItems: 2 },
+              angle: { type: 'number', minimum: 0, maximum: 360, description: 'Gradient angle in degrees. Default 135.' }
+            },
+            required: ['colors']
+          },
+          ...extra
+        ]
+      });
+
       const slideSchema = {
         type: 'object',
         properties: {
           headline: { type: 'string', description: 'Short marketing headline, a few words.' },
           subheadline: { type: 'string', description: 'One short supporting line.' },
-          screenshot: { type: 'string', description: 'The app screenshot as a data: URL or an https:// link.' },
-          background: { description: 'Optional background just for this slide: a theme id, or {"colors": ["#RRGGBB", "#RRGGBB"], "angle": 135}.' }
+          screenshot: { type: ['string', 'null'], description: 'The app screenshot. Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. Read in the browser, never uploaded. null removes it.' },
+          background: Object.assign(backgroundSchema([{ type: 'null' }]), { description: 'Optional background just for this slide. ' + backgroundSchema().description + ' null makes the slide use the shared background.' })
         }
       };
 
       async function applySlide(target, o) {
         if (typeof o.headline === 'string') target.headline = o.headline;
         if (typeof o.subheadline === 'string') target.subheadline = o.subheadline;
-        if (o.screenshot) target.img = await loadImage(o.screenshot);
+        if (o.screenshot === null) target.img = null;
+        else if (o.screenshot) target.img = await loadImage(o.screenshot);
         if (o.background !== undefined) target.theme = o.background === null ? null : toThemeSel(o.background);
       }
 
@@ -2638,7 +2656,7 @@
         },
         {
           name: 'screenshots_set_slides',
-          description: 'Replace all slides at once, in order. Each slide has a headline, subheadline and screenshot (data: URL or link; read in the browser, never uploaded). App Store allows up to 10 screenshots, Google Play up to 8.',
+          description: 'Replace all slides at once, in order. Each slide has a headline, subheadline and screenshot. To add or remove one slide, use screenshots_add_slide or screenshots_remove_slide instead of sending every slide again. App Store allows up to 10 screenshots, Google Play up to 8.',
           inputSchema: {
             type: 'object',
             properties: { slides: { type: 'array', minItems: 1, maxItems: 10, items: slideSchema } },
@@ -2684,7 +2702,7 @@
               headlineAlign: { type: 'string', enum: ['center', 'left', 'mirror'], description: 'Panorama layout only.' },
               font: { type: 'string', enum: FONTS.map(f => f.id) },
               fontForSubheadline: { type: 'boolean', description: 'Use the headline font for the subheadline too.' },
-              background: { description: 'Shared background: a theme id, or {"colors": ["#RRGGBB", "#RRGGBB"], "angle": 135}.' },
+              background: Object.assign(backgroundSchema(), { description: 'Shared background for all slides. ' + backgroundSchema().description }),
               varyBackgrounds: { type: 'boolean', description: 'true gives each slide a different background from the shared theme\'s colour family; false makes every slide use the shared background.' },
               headlineSize: { type: 'number', minimum: 50, maximum: 200, description: 'Percent of the default size.' },
               subheadlineSize: { type: 'number', minimum: 50, maximum: 200 },
@@ -2733,12 +2751,72 @@
         },
         {
           name: 'screenshots_set_app_icon',
-          description: 'Set the app icon shown on the Google Play feature graphic (size 1024x500). Pass a data: URL or link.',
-          inputSchema: { type: 'object', properties: { image: { type: 'string' } }, required: ['image'] },
+          description: 'Set the app icon shown on the Google Play feature graphic (size 1024x500).',
+          inputSchema: { type: 'object', properties: { image: { type: 'string', description: 'Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. Read in the browser, never uploaded.' } }, required: ['image'] },
           execute: async ({ image }) => {
             state.sourceImg = await loadImage(image);
             document.getElementById('iconNameText').textContent = 'Using: icon from your assistant';
             return refresh();
+          }
+        },
+        {
+          name: 'screenshots_add_slide',
+          description: 'Add one slide. It goes at the end unless position (0-based) is given. Returns the new status.',
+          inputSchema: {
+            type: 'object',
+            properties: Object.assign({ position: { type: 'integer', minimum: 0, description: 'Where to insert it. Default: at the end.' } }, slideSchema.properties)
+          },
+          execute: async (o) => {
+            if (state.slides.length >= 10) throw new Error('There are already 10 slides, the App Store maximum.');
+            const sl = { headline: '', subheadline: '', img: null };
+            await applySlide(sl, o);
+            const at = Number.isInteger(o.position) ? Math.min(Math.max(0, o.position), state.slides.length) : state.slides.length;
+            state.slides.splice(at, 0, sl);
+            state.activeSlideIdx = at;
+            return refresh();
+          }
+        },
+        {
+          name: 'screenshots_remove_slide',
+          description: 'Remove one slide by its 0-based index. The last remaining slide cannot be removed.',
+          inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 } }, required: ['index'] },
+          execute: async ({ index }) => {
+            if (!state.slides[index]) throw new Error(`There is no slide ${index}. There are ${state.slides.length} slides, numbered from 0.`);
+            if (state.slides.length === 1) throw new Error('A set needs at least one slide.');
+            state.slides.splice(index, 1);
+            state.activeSlideIdx = Math.min(index, state.slides.length - 1);
+            return refresh();
+          }
+        },
+        {
+          name: 'screenshots_preview',
+          description: 'Render a small JPEG of one slide, exactly as it will export, so you can check headline wrapping, contrast and framing before downloading. In the panorama layout it shows the whole pair the slide belongs to. Returns a data: URL.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              index: { type: 'integer', minimum: 0, description: '0-based slide index. Default 0.' },
+              maxSize: { type: 'integer', minimum: 120, maximum: 1200, description: 'Longest side in pixels. Default 480.' }
+            }
+          },
+          annotations: { readOnlyHint: true },
+          execute: async ({ index = 0, maxSize = 480 }) => {
+            const sl = state.slides[index];
+            if (!sl) throw new Error(`There is no slide ${index}. There are ${state.slides.length} slides, numbered from 0.`);
+            await ensureFontLoaded(FONT_BY_ID[state.font] || FONTS[0]);
+            const { w, h } = getSelectedPresetDims();
+            const c = document.createElement('canvas');
+            const start = isPanorama(w, h) ? pairStart(index) : -1;
+            let shows;
+            if (start >= 0) {
+              const scale = Math.min(1, maxSize / Math.max(w * 2, h));
+              renderPanoramaPair(c, state.slides[start], state.slides[start + 1], Math.round(w * scale), Math.round(h * scale));
+              shows = `slides ${start} and ${start + 1} side by side (panorama pair)`;
+            } else {
+              const scale = Math.min(1, maxSize / Math.max(w, h));
+              renderScreenshotSlide(c, sl, Math.round(w * scale), Math.round(h * scale), state.layout === 'classic' ? 'classic' : 'bigtext');
+              shows = `slide ${index}`;
+            }
+            return { shows, exportSize: `${w}x${h}`, previewSize: `${c.width}x${c.height}`, image: c.toDataURL('image/jpeg', 0.82) };
           }
         },
         {

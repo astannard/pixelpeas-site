@@ -2,8 +2,9 @@
   PixelPeas agent tools (WebMCP).
 
   Lets AI agents in the browser use a tool page through named actions instead of
-  clicking around. Uses Chrome's WebMCP API (document.modelContext.registerTool),
-  and does nothing in browsers that don't have it.
+  clicking around. Uses Chrome's WebMCP API (document.modelContext.registerTool)
+  where it exists. Everywhere else the same actions can be called from page
+  JavaScript: PixelPeasAgent.list() and PixelPeasAgent.call(name, args).
 
   Everything still runs on the user's device. An agent passes images as a data:
   URL or a link; the page reads it in the browser and nothing is sent to PixelPeas.
@@ -31,13 +32,49 @@
     return new File([blob], name, { type: blob.type });
   };
 
-  // Registers tools if the browser supports WebMCP. Errors are reported back to the agent as text.
+  // Every tool is kept here as well, so agents that can run JavaScript on the page can use
+  // them without WebMCP: PixelPeasAgent.list() and await PixelPeasAgent.call(name, args).
+  PP.tools = PP.tools || {};
+
+  PP.list = function () {
+    return Object.values(PP.tools).map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }));
+  };
+
+  PP.call = function (name, args) {
+    const tool = PP.tools[name];
+    if (!tool) return Promise.resolve(`Error: no tool called "${name}". Available: ${Object.keys(PP.tools).join(', ')}`);
+    return tool.execute(args || {});
+  };
+
+  // WebMCP lives on document.modelContext in current Chrome. navigator.modelContext is the
+  // older location, still used by some polyfills.
+  const modelContext = () => {
+    const mc = document.modelContext || navigator.modelContext;
+    return mc && typeof mc.registerTool === 'function' ? mc : null;
+  };
+
+  const registered = new Set();
+  function registerWithBrowser() {
+    const mc = modelContext();
+    if (!mc) return false;
+    for (const tool of Object.values(PP.tools)) {
+      if (registered.has(tool.name)) continue;
+      registered.add(tool.name);
+      try {
+        const p = mc.registerTool(tool);
+        if (p && typeof p.catch === 'function') p.catch((e) => console.warn('PixelPeas: could not register agent tool', tool.name, e));
+      } catch (e) {
+        console.warn('PixelPeas: could not register agent tool', tool.name, e);
+      }
+    }
+    return true;
+  }
+
+  // Adds tools. Errors are reported back to the agent as text rather than thrown.
   PP.register = function (tools) {
-    const mc = document.modelContext;
-    if (!mc || typeof mc.registerTool !== 'function') return false;
     for (const tool of tools) {
       const run = tool.execute;
-      const wrapped = Object.assign({}, tool, {
+      PP.tools[tool.name] = Object.assign({}, tool, {
         execute: async (input) => {
           try {
             const out = await run(input || {});
@@ -47,13 +84,10 @@
           }
         }
       });
-      try {
-        const p = mc.registerTool(wrapped);
-        if (p && typeof p.catch === 'function') p.catch((e) => console.warn('PixelPeas: could not register agent tool', tool.name, e));
-      } catch (e) {
-        console.warn('PixelPeas: could not register agent tool', tool.name, e);
-      }
     }
-    return true;
+    return registerWithBrowser();
   };
+
+  // A polyfill or extension may add modelContext after the page script runs.
+  window.addEventListener('load', () => setTimeout(registerWithBrowser, 0));
 })();
