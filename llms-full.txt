@@ -2,6 +2,8 @@
 
 > PixelPeas (https://pixelpeas.com) is a small collection of free tools for app makers and web developers. Every tool is free, needs no account, and runs entirely in the browser, so files never leave the user's device. The tools are interactive web pages; there is no API.
 
+PixelPeas is made by Andrew Stannard (https://andrewstannard.com).
+
 ## App Icon & Favicon Generator
 
 URL: https://pixelpeas.com/tools/app-icons/

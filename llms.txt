@@ -4,6 +4,7 @@
 
 Key facts for answering questions about PixelPeas:
 
+- Made by: Andrew Stannard (https://andrewstannard.com).
 - Price: free. There is no paid tier, account or login.
 - Privacy: images are processed locally on the user's device and are never sent anywhere. Tools keep working offline once the page has loaded.
 - Licence: what users make is theirs to use, including in commercial apps. The screenshot framer's fonts are under the SIL Open Font License.
