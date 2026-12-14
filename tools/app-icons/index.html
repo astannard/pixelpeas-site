@@ -1379,14 +1379,15 @@
       c.height = 1024;
       const ctx = c.getContext('2d');
 
-      const grad = ctx.createRadialGradient(320, 280, 60, 512, 512, 760);
-      grad.addColorStop(0, '#24521f');
-      grad.addColorStop(0.55, '#0b192c');
-      grad.addColorStop(1, '#070b14');
+      // Bright purple-to-orange background so the green pod stands out against the site's dark green.
+      const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+      grad.addColorStop(0, '#7c3aed');
+      grad.addColorStop(0.5, '#db2777');
+      grad.addColorStop(1, '#f59e0b');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 1024);
 
-      ctx.fillStyle = 'rgba(163, 230, 53, 0.08)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       for (let x = 0; x < 1024; x += 64) {
         for (let y = 0; y < 1024; y += 64) {
           ctx.fillRect(x + 28, y + 28, 8, 8);
