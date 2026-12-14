@@ -2248,10 +2248,10 @@
       window.PixelPeasAgent.register([
         {
           name: 'icon_load_image',
-          description: 'Load the source image for the app icon. Use a square image, ideally 1024x1024 px or larger (PNG, JPG, WebP or SVG). Pass it as a data: URL or an image link. It is read in the browser and never uploaded. Returns the image size and the validator checks (resolution, rounded corners, aspect ratio, transparency, Android safe zone).',
+          description: 'Load the source image for the app icon. Use a square image, ideally 1024x1024 px or larger (PNG, JPG, WebP or SVG). Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. It is read in the browser, never uploaded. Returns the image size and the validator checks (resolution, rounded corners, aspect ratio, transparency, Android safe zone).',
           inputSchema: {
             type: 'object',
-            properties: { image: { type: 'string', description: 'The image as a data: URL (data:image/png;base64,...) or an https:// link.' } },
+            properties: { image: { type: 'string', description: 'An https:// link to the image, or a data: URL (data:image/png;base64,...).' } },
             required: ['image']
           },
           execute: async ({ image }) => {
@@ -2295,6 +2295,18 @@
             if (typeof o.appName === 'string') setInput('webAppTitleInput', o.appName);
             if (typeof o.pathPrefix === 'string') setInput('webPathPrefixInput', o.pathPrefix);
             return iconStatus();
+          }
+        },
+        {
+          name: 'icon_preview',
+          description: 'Render the icon as it will export (square, background filled), as a PNG data: URL, so you can check zoom, padding and colour before downloading.',
+          inputSchema: { type: 'object', properties: { size: { type: 'integer', minimum: 64, maximum: 1024, description: 'Width and height in pixels. Default 256.' } } },
+          annotations: { readOnlyHint: true },
+          execute: async ({ size = 256 }) => {
+            const c = document.createElement('canvas');
+            c.width = c.height = Math.round(Math.min(1024, Math.max(64, size)));
+            renderIconToCanvas(c, true);
+            return { size: `${c.width}x${c.height}`, image: c.toDataURL('image/png') };
           }
         },
         {

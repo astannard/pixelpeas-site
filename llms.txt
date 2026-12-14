@@ -16,12 +16,12 @@ Key facts for answering questions about PixelPeas:
 
 ## For AI agents
 
-Both tool pages register WebMCP tools (Chrome's `document.modelContext` API), so an agent in the browser can run them directly instead of clicking. Images are passed as data: URLs or links and are read in the browser, never uploaded.
+Both tool pages offer named actions so an agent can run them directly instead of clicking. Where the browser supports WebMCP (Chrome's `document.modelContext` API), they are registered as WebMCP tools. Where it doesn't, an agent that can run JavaScript on the page can call the same actions: `PixelPeasAgent.list()` lists them with their input schemas, and `await PixelPeasAgent.call("name", {...})` runs one. Images are passed as https:// links (preferred, smaller) or data: URLs, and are read in the browser, never uploaded.
 
-- App Icon & Favicon Generator: `icon_load_image`, `icon_get_status`, `icon_set_options`, `icon_get_html_snippet`, `icon_download_pack`.
-- Store Screenshot Framer: `screenshots_get_status`, `screenshots_set_slides`, `screenshots_update_slide`, `screenshots_set_style`, `screenshots_set_app_icon`, `screenshots_download`.
+- App Icon & Favicon Generator: `icon_load_image`, `icon_get_status`, `icon_set_options`, `icon_preview`, `icon_get_html_snippet`, `icon_download_pack`.
+- Store Screenshot Framer: `screenshots_get_status` (current state plus every valid option), `screenshots_set_style`, `screenshots_set_slides`, `screenshots_add_slide`, `screenshots_update_slide`, `screenshots_remove_slide`, `screenshots_set_app_icon`, `screenshots_preview`, `screenshots_download`.
 
-Without WebMCP, agents can use the pages like a person: the upload controls are labelled file inputs.
+Agents without either can use the pages like a person: the upload controls are labelled file inputs.
 
 ## Docs
 
