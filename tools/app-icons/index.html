@@ -2248,10 +2248,10 @@
       window.PixelPeasAgent.register([
         {
           name: 'icon_load_image',
-          description: 'Load the source image for the app icon. Use a square image, ideally 1024x1024 px or larger (PNG, JPG, WebP or SVG). Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. It is read in the browser, never uploaded. Returns the image size and the validator checks (resolution, rounded corners, aspect ratio, transparency, Android safe zone).',
+          description: 'Load the source image for the app icon. Use a square image, ideally 1024x1024 px or larger (PNG, JPG, WebP or SVG). Prefer a link, which keeps the call small: https:// if the image is online, or http://localhost or http://127.0.0.1 for files on this computer (serve the folder with a local server that sends Access-Control-Allow-Origin: *). Use a data: URL only as a last resort. It is read in the browser, never uploaded. Returns the image size and the validator checks (resolution, rounded corners, aspect ratio, transparency, Android safe zone).',
           inputSchema: {
             type: 'object',
-            properties: { image: { type: 'string', description: 'An https:// link to the image, or a data: URL (data:image/png;base64,...).' } },
+            properties: { image: { type: 'string', description: 'An https:// link, an http://localhost or http://127.0.0.1 link to a file on this computer, or a data: URL (data:image/png;base64,...).' } },
             required: ['image']
           },
           execute: async ({ image }) => {

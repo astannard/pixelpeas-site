@@ -2251,6 +2251,26 @@
       return { zipName, files: files.map(f => f.path) };
     }
 
+    // Saves one slide as a PNG, exactly as it appears in the ZIP. A Panoramic slide is its half of the pair.
+    async function exportSingleSlidePng(idx) {
+      await ensureFontLoaded(FONT_BY_ID[state.font] || FONTS[0]);
+      const { w, h } = getSelectedPresetDims();
+      const out = document.createElement('canvas');
+      const start = isPanorama(w, h) ? pairStart(idx) : -1;
+      if (start >= 0) {
+        const pair = document.createElement('canvas');
+        renderPanoramaPair(pair, state.slides[start], state.slides[start + 1], w, h);
+        out.width = w;
+        out.height = h;
+        out.getContext('2d').drawImage(pair, (idx - start) * w, 0, w, h, 0, 0, w, h);
+      } else {
+        renderScreenshotSlide(out, state.slides[idx], w, h, state.layout === 'classic' ? 'classic' : 'bigtext');
+      }
+      const fileName = `${String(idx + 1).padStart(2, '0')}_screen_${w}x${h}.png`;
+      triggerDownload(new Blob([await canvasToOpaquePng(out)], { type: 'image/png' }), fileName);
+      return { fileName, size: `${w}x${h}`, panoramaHalf: start >= 0 ? (idx === start ? 'left' : 'right') : undefined };
+    }
+
     /* =========================================================================
        EVENT LISTENERS & INITIALIZATION
        ========================================================================= */
@@ -2624,7 +2644,7 @@
         properties: {
           headline: { type: 'string', description: 'Short marketing headline, a few words.' },
           subheadline: { type: 'string', description: 'One short supporting line.' },
-          screenshot: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'The app screenshot. Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. Read in the browser, never uploaded. null removes it.' },
+          screenshot: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'The app screenshot. Prefer a link, which keeps the call small: https:// if the image is online, or http://localhost or http://127.0.0.1 for files on this computer (serve the folder with a local server that sends Access-Control-Allow-Origin: *). Use a data: URL only as a last resort. Read in the browser, never uploaded. null removes it.' },
           background: Object.assign(backgroundSchema([{ type: 'null' }]), { description: 'Optional background just for this slide. ' + backgroundSchema().description + ' null makes the slide use the shared background.' })
         }
       };
@@ -2752,7 +2772,7 @@
         {
           name: 'screenshots_set_app_icon',
           description: 'Set the app icon shown on the Google Play feature graphic (size 1024x500).',
-          inputSchema: { type: 'object', properties: { image: { type: 'string', description: 'Prefer an https:// link when the image is online (it keeps the request small); otherwise a data: URL. Read in the browser, never uploaded.' } }, required: ['image'] },
+          inputSchema: { type: 'object', properties: { image: { type: 'string', description: 'Prefer a link, which keeps the call small: https:// if the image is online, or http://localhost or http://127.0.0.1 for files on this computer (serve the folder with a local server that sends Access-Control-Allow-Origin: *). Use a data: URL only as a last resort. Read in the browser, never uploaded.' } }, required: ['image'] },
           execute: async ({ image }) => {
             state.sourceImg = await loadImage(image);
             document.getElementById('iconNameText').textContent = 'Using: icon from your assistant';
@@ -2817,6 +2837,18 @@
               shows = `slide ${index}`;
             }
             return { shows, exportSize: `${w}x${h}`, previewSize: `${c.width}x${c.height}`, image: c.toDataURL('image/jpeg', 0.82) };
+          }
+        },
+        {
+          name: 'screenshots_download_slide',
+          description: 'Save one slide as a full-size PNG to the user\'s Downloads folder, exactly as it appears in the ZIP. In the panorama layout it saves that slide\'s half of the pair. Use screenshots_preview to look at a slide without saving it.',
+          inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0, description: '0-based slide index.' } }, required: ['index'] },
+          execute: async ({ index }) => {
+            const sl = state.slides[index];
+            if (!sl) throw new Error(`There is no slide ${index}. There are ${state.slides.length} slides, numbered from 0.`);
+            const out = await exportSingleSlidePng(index);
+            if (!sl.img) out.warning = 'This slide has no screenshot, so it shows an empty phone.';
+            return out;
           }
         },
         {
