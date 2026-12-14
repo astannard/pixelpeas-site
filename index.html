@@ -62,6 +62,21 @@
                     <span class="tool-go">Open tool &rarr;</span>
                 </a>
 
+                <!--
+                  Sponsored card: the link goes to the website by default, and
+                  assets/js/store-link.js swaps it for the App Store on iPhone/iPad
+                  or Google Play on Android.
+                -->
+                <a class="tool-card tool-card--sponsored" href="VIDEOCREW_WEBSITE_URL"
+                   data-ios-href="VIDEOCREW_APP_STORE_URL"
+                   data-android-href="VIDEOCREW_PLAY_STORE_URL"
+                   rel="sponsored noopener">
+                    <span class="tool-tag">Sponsored</span>
+                    <h3>VideoCrew</h3>
+                    <p>VIDEOCREW_DESCRIPTION</p>
+                    <span class="tool-go" data-store-label>Visit website &rarr;</span>
+                </a>
+
                 <div class="tool-card tool-card--soon" aria-hidden="true">
                     <span class="tool-tag">Soon</span>
                     <h3>More on the way</h3>
@@ -73,18 +88,14 @@
                 <p>Handy things I've built or found useful, shared for anyone to use. Everything runs in your browser: no sign-up, and your files never leave your device.</p>
             </section>
 
-            <!--
-              Video tool link: fill in the name and URL, then remove these comment markers.
-            <section class="also-by">
-                <p>Also by me: <a href="VIDEO_TOOL_URL">VIDEO_TOOL_NAME</a>, a short description of what it does.</p>
-            </section>
-            -->
         </main>
 
         <footer>
             <p>&copy; 2026 PixelPeas.com &bull; <a href="/guide/">Guide</a></p>
         </footer>
     </div>
+
+    <script src="/assets/js/store-link.js" defer></script>
 
 </body>
 </html>
