@@ -2676,7 +2676,7 @@
         },
         {
           name: 'screenshots_set_slides',
-          description: 'Replace all slides at once, in order. Each slide has a headline, subheadline and screenshot. To add or remove one slide, use screenshots_add_slide or screenshots_remove_slide instead of sending every slide again. App Store allows up to 10 screenshots, Google Play up to 8.',
+          description: 'Replace all slides at once, in order. Each slide has a headline, subheadline and screenshot. To add or remove one slide, use screenshots_add_slide or screenshots_remove_slide instead of sending every slide again. App Store allows up to 10 screenshots, Google Play up to 8. In panorama layout, each half-slide has a tall open column beside the shared phone: bump headlineSize and subheadlineSize to about 120-130% and write richer two-part copy across the left and right halves, so the side columns feel balanced rather than empty.',
           inputSchema: {
             type: 'object',
             properties: { slides: { type: 'array', minItems: 1, maxItems: 10, items: slideSchema } },
@@ -2718,7 +2718,7 @@
             type: 'object',
             properties: {
               size: { type: 'string', enum: SIZES.map(s => s.value), description: 'Export size: ' + SIZES.map(s => `${s.value} = ${s.label}`).join('; ') },
-              layout: { type: 'string', enum: ['classic', 'bigtext', 'panorama'], description: 'classic: headline above a full phone. bigtext: larger headline, phone runs off the bottom. panorama: one phone spans each pair of slides.' },
+              layout: { type: 'string', enum: ['classic', 'bigtext', 'panorama'], description: 'classic: headline above a full phone. bigtext: larger headline, phone runs off the bottom. panorama: one phone spans each pair of slides. In panorama layout, each half-slide has a tall open column beside the shared phone: bump headlineSize and subheadlineSize to about 120-130% and write richer two-part copy across the left and right halves, so the side columns feel balanced rather than empty.' },
               headlineAlign: { type: 'string', enum: ['center', 'left', 'mirror'], description: 'Panorama layout only.' },
               font: { type: 'string', enum: FONTS.map(f => f.id) },
               fontForSubheadline: { type: 'boolean', description: 'Use the headline font for the subheadline too.' },
