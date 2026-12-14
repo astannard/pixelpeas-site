@@ -1105,7 +1105,7 @@
         <div class="dropzone" id="screenDropzone" tabindex="0" role="button" aria-label="Choose app screenshots">
           <div style="font-weight: 700; color: var(--emerald-bright); margin-bottom: 3px;">Upload App Screenshots (1 or more)</div>
           <div style="font-size: 0.76rem; color: var(--text-muted);">Click or drop several PNG/JPG screenshots to batch-generate slides</div>
-          <input type="file" id="screenFileInput" accept="image/*" multiple class="hidden" />
+          <input type="file" id="screenFileInput" accept="image/*" multiple class="hidden" aria-label="Screenshot image files" />
         </div>
 
         <div class="control-group">
@@ -1114,7 +1114,7 @@
             <button id="chooseIconBtn" class="btn-sm">Choose icon</button>
           </div>
           <div style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--mono);" id="iconNameText">Using: sample icon</div>
-          <input type="file" id="iconFileInput" accept="image/*" class="hidden" />
+          <input type="file" id="iconFileInput" accept="image/*" class="hidden" aria-label="App icon file for the feature graphic" />
         </div>
 
         <div class="control-group">
@@ -2244,7 +2244,9 @@
       }
 
       const zipBlob = createZipBlob(files);
-      triggerDownload(zipBlob, `pixelpeas-screenshots-${w}x${h}.zip`);
+      const zipName = `pixelpeas-screenshots-${w}x${h}.zip`;
+      triggerDownload(zipBlob, zipName);
+      return { zipName, files: files.map(f => f.path) };
     }
 
     /* =========================================================================
@@ -2538,6 +2540,218 @@
     prefsReady = true;
     savePrefs();
     initSample();
+  </script>
+  <script src="/assets/js/agent-tools.js"></script>
+  <script>
+    /* AI agent actions (WebMCP). Each one changes the same state the controls do. */
+    (function () {
+      const A = window.PixelPeasAgent;
+      const SIZES = [...document.querySelectorAll('#devicePresetSelect option')].map(o => ({ value: o.value, label: o.textContent }));
+      const HEX = /^#[0-9a-f]{6}$/i;
+      const setSelect = (id, value) => {
+        const el = document.getElementById(id);
+        if (![...el.options].some(o => o.value === value)) throw new Error(`"${value}" is not a valid option for ${id}.`);
+        el.value = value;
+        el.dispatchEvent(new Event('change'));
+      };
+      const themeName = (sel) => sel.id === 'custom' ? 'custom' : sel.id;
+
+      async function loadImage(src) {
+        const img = await loadImageFile(await A.fetchImage(src, 'screenshot.png'));
+        if (!img) throw new Error('That file could not be read as an image.');
+        return img;
+      }
+
+      // A background is a theme id, or "custom" with colours.
+      function toThemeSel(bg) {
+        if (typeof bg === 'string') {
+          if (!THEMES[bg]) throw new Error(`Unknown background "${bg}". Use one of: ${Object.keys(THEMES).join(', ')}, or an object with colors.`);
+          return { id: bg, custom: { ...customTheme } };
+        }
+        const colors = (bg && bg.colors) || [];
+        if (!colors.length || !colors.every(c => HEX.test(c))) throw new Error('A custom background needs colors: ["#RRGGBB"] or two colours for a gradient.');
+        return { id: 'custom', custom: { ...customTheme, a: colors[0], b: colors[1] || colors[0], mode: colors.length > 1 ? 'gradient' : 'solid', angle: Number.isFinite(bg.angle) ? bg.angle : customTheme.angle } };
+      }
+
+      function status() {
+        const { w, h } = getSelectedPresetDims();
+        return {
+          size: `${w}x${h}`,
+          layout: state.layout,
+          headlineAlign: state.titleAlign,
+          font: state.font,
+          deviceFrame: document.getElementById('bezelSelect').value,
+          background: state.theme === 'custom' ? { colors: [customTheme.a, customTheme.b], mode: customTheme.mode, angle: customTheme.angle } : state.theme,
+          headlineSize: state.headSize, subheadlineSize: state.subSize,
+          headlineColor: state.headColor || 'theme', subheadlineColor: state.subColor || 'theme',
+          hasAppIcon: !!state.sourceImg,
+          slides: state.slides.map((sl, i) => ({
+            index: i, headline: sl.headline, subheadline: sl.subheadline,
+            hasScreenshot: !!sl.img, ownBackground: sl.theme ? themeName(sl.theme) : null
+          })),
+          notes: isPanorama(w, h) ? 'Panoramic: slides are paired 1+2, 3+4; each pair shares one phone showing the first slide\'s screenshot.' : undefined
+        };
+      }
+
+      function refresh() {
+        state.activeSlideIdx = Math.min(state.activeSlideIdx, state.slides.length - 1);
+        syncThemeUI();
+        refreshScreenshotUI();
+        return status();
+      }
+
+      const slideSchema = {
+        type: 'object',
+        properties: {
+          headline: { type: 'string', description: 'Short marketing headline, a few words.' },
+          subheadline: { type: 'string', description: 'One short supporting line.' },
+          screenshot: { type: 'string', description: 'The app screenshot as a data: URL or an https:// link.' },
+          background: { description: 'Optional background just for this slide: a theme id, or {"colors": ["#RRGGBB", "#RRGGBB"], "angle": 135}.' }
+        }
+      };
+
+      async function applySlide(target, o) {
+        if (typeof o.headline === 'string') target.headline = o.headline;
+        if (typeof o.subheadline === 'string') target.subheadline = o.subheadline;
+        if (o.screenshot) target.img = await loadImage(o.screenshot);
+        if (o.background !== undefined) target.theme = o.background === null ? null : toThemeSel(o.background);
+      }
+
+      A.register([
+        {
+          name: 'screenshots_get_status',
+          description: 'Get the current slides, style and export size of the App Store / Google Play screenshot framer, plus the valid options for sizes, layouts, backgrounds, fonts and device frames.',
+          inputSchema: { type: 'object', properties: {} },
+          annotations: { readOnlyHint: true },
+          execute: async () => Object.assign(status(), {
+            options: {
+              sizes: SIZES,
+              layouts: ['classic', 'bigtext', 'panorama'],
+              headlineAlign: ['center', 'left', 'mirror'],
+              backgrounds: THEME_GROUPS.map(g => ({ group: g.label, themes: g.themes.map(t => ({ id: t.id, name: t.name })) })),
+              fonts: FONTS.map(f => ({ id: f.id, name: f.name, group: f.group })),
+              deviceFrames: ['midnight', 'silver', 'frameless']
+            }
+          })
+        },
+        {
+          name: 'screenshots_set_slides',
+          description: 'Replace all slides at once, in order. Each slide has a headline, subheadline and screenshot (data: URL or link; read in the browser, never uploaded). App Store allows up to 10 screenshots, Google Play up to 8.',
+          inputSchema: {
+            type: 'object',
+            properties: { slides: { type: 'array', minItems: 1, maxItems: 10, items: slideSchema } },
+            required: ['slides']
+          },
+          execute: async ({ slides }) => {
+            if (!Array.isArray(slides) || !slides.length) throw new Error('Give at least one slide.');
+            const built = [];
+            for (const o of slides) {
+              const sl = { headline: '', subheadline: '', img: null };
+              await applySlide(sl, o || {});
+              built.push(sl);
+            }
+            state.slides = built;
+            state.activeSlideIdx = 0;
+            return refresh();
+          }
+        },
+        {
+          name: 'screenshots_update_slide',
+          description: 'Change one slide by its 0-based index. Only the fields given change. Pass background: null to make the slide use the shared background again.',
+          inputSchema: {
+            type: 'object',
+            properties: Object.assign({ index: { type: 'integer', minimum: 0 } }, slideSchema.properties),
+            required: ['index']
+          },
+          execute: async (o) => {
+            const sl = state.slides[o.index];
+            if (!sl) throw new Error(`There is no slide ${o.index}. There are ${state.slides.length} slides, numbered from 0.`);
+            await applySlide(sl, o);
+            state.activeSlideIdx = o.index;
+            return refresh();
+          }
+        },
+        {
+          name: 'screenshots_set_style',
+          description: 'Set the export size and the look shared by all slides. All fields are optional; only the ones given change. Call screenshots_get_status for the valid values.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              size: { type: 'string', enum: SIZES.map(s => s.value), description: 'Export size: ' + SIZES.map(s => `${s.value} = ${s.label}`).join('; ') },
+              layout: { type: 'string', enum: ['classic', 'bigtext', 'panorama'], description: 'classic: headline above a full phone. bigtext: larger headline, phone runs off the bottom. panorama: one phone spans each pair of slides.' },
+              headlineAlign: { type: 'string', enum: ['center', 'left', 'mirror'], description: 'Panorama layout only.' },
+              font: { type: 'string', enum: FONTS.map(f => f.id) },
+              fontForSubheadline: { type: 'boolean', description: 'Use the headline font for the subheadline too.' },
+              background: { description: 'Shared background: a theme id, or {"colors": ["#RRGGBB", "#RRGGBB"], "angle": 135}.' },
+              varyBackgrounds: { type: 'boolean', description: 'true gives each slide a different background from the shared theme\'s colour family; false makes every slide use the shared background.' },
+              headlineSize: { type: 'number', minimum: 50, maximum: 200, description: 'Percent of the default size.' },
+              subheadlineSize: { type: 'number', minimum: 50, maximum: 200 },
+              headlineColor: { type: 'string', description: '#RRGGBB, or "theme" to follow the background.' },
+              subheadlineColor: { type: 'string', description: '#RRGGBB, or "theme".' },
+              deviceFrame: { type: 'string', enum: ['midnight', 'silver', 'frameless'] }
+            }
+          },
+          execute: async (o) => {
+            if (o.size) setSelect('devicePresetSelect', o.size);
+            if (o.layout) setSelect('layoutSelect', o.layout);
+            if (o.headlineAlign) setSelect('titleAlignSelect', o.headlineAlign);
+            if (o.deviceFrame) setSelect('bezelSelect', o.deviceFrame);
+            if (typeof o.fontForSubheadline === 'boolean') {
+              const el = document.getElementById('fontForSubToggle');
+              el.checked = o.fontForSubheadline;
+              el.dispatchEvent(new Event('change'));
+            }
+            if (o.font) {
+              if (!FONT_BY_ID[o.font]) throw new Error(`Unknown font "${o.font}".`);
+              await selectFont(o.font);
+            }
+            if (o.background !== undefined) {
+              const sel = toThemeSel(o.background);
+              if (sel.id === 'custom') Object.assign(customTheme, sel.custom);
+              state.theme = sel.id;
+              state.headColor = null;
+              state.subColor = null;
+            }
+            if (o.varyBackgrounds === true) document.getElementById('varyThemesBtn').click();
+            if (o.varyBackgrounds === false) document.getElementById('sameThemeBtn').click();
+            for (const [key, slider] of [['headlineSize', 'headSizeSlider'], ['subheadlineSize', 'subSizeSlider']]) {
+              if (o[key] === undefined) continue;
+              const el = document.getElementById(slider);
+              el.value = Math.round(Math.min(200, Math.max(50, Number(o[key]))) / 5) * 5;
+              el.dispatchEvent(new Event('input'));
+            }
+            for (const [key, prop] of [['headlineColor', 'headColor'], ['subheadlineColor', 'subColor']]) {
+              if (o[key] === undefined) continue;
+              if (o[key] === 'theme') state[prop] = null;
+              else if (HEX.test(o[key])) state[prop] = o[key];
+              else throw new Error(`${key} must be #RRGGBB or "theme".`);
+            }
+            return refresh();
+          }
+        },
+        {
+          name: 'screenshots_set_app_icon',
+          description: 'Set the app icon shown on the Google Play feature graphic (size 1024x500). Pass a data: URL or link.',
+          inputSchema: { type: 'object', properties: { image: { type: 'string' } }, required: ['image'] },
+          execute: async ({ image }) => {
+            state.sourceImg = await loadImage(image);
+            document.getElementById('iconNameText').textContent = 'Using: icon from your assistant';
+            return refresh();
+          }
+        },
+        {
+          name: 'screenshots_download',
+          description: 'Render every slide at the export size and save them as one ZIP of PNGs to the user\'s Downloads folder. Returns the file names.',
+          inputSchema: { type: 'object', properties: {} },
+          execute: async () => {
+            const missing = state.slides.map((s, i) => s.img ? null : i).filter(i => i !== null);
+            const out = await exportAllScreenshotsZip();
+            if (missing.length) out.warning = `Slides ${missing.join(', ')} have no screenshot, so they show an empty phone.`;
+            return out;
+          }
+        }
+      ]);
+    })();
   </script>
 </body>
 </html>

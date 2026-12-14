@@ -18,3 +18,8 @@ Source for [pixelpeas.com](https://pixelpeas.com), a small hub of free tools tha
 4. AI: add the tool to `llms.txt` (one line) and `llms-full.txt` (the same section as the guide), and give it the `<noscript>` summary and `llms.txt` alternate link that the other tools have.
 
 No build step: open `index.html` through any static server (for example `python3 -m http.server`) to preview.
+
+## AI agent tools (WebMCP)
+
+Each tool page registers named actions for AI agents through Chrome's WebMCP API (`document.modelContext.registerTool`), in a script block at the end of the page. `assets/js/agent-tools.js` holds the shared helpers: feature detection, turning an image link or data: URL into a File, and error handling. Browsers without WebMCP ignore it. The actions drive the same controls a person uses, so when a control changes, check its agent action still works. WebMCP is still an origin trial and its API changes often: see https://developer.chrome.com/docs/ai/webmcp/updates.
+
