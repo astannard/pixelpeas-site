@@ -1378,7 +1378,7 @@
         }
       ],
       activeSlideIdx: 0,
-      theme: 'peapod',
+      theme: 'magenta',
       font: 'system',
       headSize: 100,
       subSize: 100,
@@ -1391,6 +1391,246 @@
     };
 
     /* =========================================================================
+       BUILT-IN SAMPLE SCREENSHOTS: A MADE-UP "PIXELPEAS" APP
+       Shown on the starting slides so the preview looks like a real listing.
+       Uploading a screenshot replaces them.
+       ========================================================================= */
+    const PEA_PIXELS = [
+      [11,2,'#3d9135'],[12,2,'#3d9135'],[9,3,'#4eaf42'],[10,3,'#4eaf42'],[11,3,'#4eaf42'],
+      [7,4,'#4eaf42'],[8,4,'#4eaf42'],[9,4,'#4eaf42'],[10,4,'#4eaf42'],[11,4,'#4eaf42'],
+      [5,5,'#4eaf42'],[6,5,'#4eaf42'],[7,5,'#4eaf42'],[8,5,'#4eaf42'],[9,5,'#ecfccb'],[10,5,'#a3e635'],[11,5,'#4eaf42'],
+      [4,6,'#3d9135'],[5,6,'#3d9135'],[6,6,'#3d9135'],[7,6,'#3d9135'],[8,6,'#3d9135'],[9,6,'#a3e635'],[10,6,'#a3e635'],[11,6,'#3d9135'],
+      [3,7,'#3d9135'],[4,7,'#3d9135'],[5,7,'#3d9135'],[6,7,'#ecfccb'],[7,7,'#a3e635'],[8,7,'#3d9135'],[9,7,'#3d9135'],[10,7,'#3d9135'],
+      [2,8,'#2f6b28'],[3,8,'#2f6b28'],[4,8,'#2f6b28'],[5,8,'#2f6b28'],[6,8,'#a3e635'],[7,8,'#a3e635'],[8,8,'#2f6b28'],[9,8,'#2f6b28'],
+      [2,9,'#2f6b28'],[3,9,'#ecfccb'],[4,9,'#a3e635'],[5,9,'#2f6b28'],[6,9,'#2f6b28'],[7,9,'#2f6b28'],[8,9,'#2f6b28'],[9,9,'#2f6b28'],
+      [2,10,'#2f6b28'],[3,10,'#a3e635'],[4,10,'#a3e635'],[5,10,'#2f6b28'],[6,10,'#2f6b28'],[7,10,'#2f6b28'],[8,10,'#2f6b28'],
+      [2,11,'#24521f'],[3,11,'#24521f'],[4,11,'#24521f'],[5,11,'#24521f'],[6,11,'#24521f'],
+      [3,12,'#24521f'],[4,12,'#24521f'],[5,12,'#24521f']
+    ];
+
+    function drawPeaPod(ctx, x, y, px) {
+      for (const [gx, gy, color] of PEA_PIXELS) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x + (gx - 2) * px, y + (gy - 2) * px, px + 0.5, px + 0.5);
+      }
+    }
+
+    // variant 0: "Today" task list. variant 1: "Progress" stats.
+    function buildSampleScreen(variant) {
+      const W = 430, H = 932, S = 3; // designed in iPhone points, drawn at 3x (1290 x 2796)
+      const c = document.createElement('canvas');
+      c.width = W * S;
+      c.height = H * S;
+      const ctx = c.getContext('2d');
+      ctx.scale(S, S);
+      const FONT = '-apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+      const INK = '#14290f', MUTED = '#6b7a66', CARD = '#ffffff', LINE = '#e3ebdb';
+
+      const rr = (x, y, w, h, r, fill) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      const txt = (s, x, y, size, weight, color, align = 'left') => {
+        ctx.font = `${weight} ${size}px ${FONT}`;
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(s, x, y);
+      };
+      const grad = (x0, y0, x1, y1, a, b) => {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, a);
+        g.addColorStop(1, b);
+        return g;
+      };
+      const card = (x, y, w, h) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(20, 41, 15, 0.08)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+        rr(x, y, w, h, 20, CARD);
+        ctx.restore();
+      };
+      const tick = (cx, cy, size, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size * 0.18;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - size * 0.35, cy);
+        ctx.lineTo(cx - size * 0.08, cy + size * 0.28);
+        ctx.lineTo(cx + size * 0.38, cy - size * 0.3);
+        ctx.stroke();
+      };
+
+      // Background
+      ctx.fillStyle = '#f5faee';
+      ctx.fillRect(0, 0, W, H);
+
+      // Status bar
+      txt('9:41', 44, 38, 17, 600, INK);
+      for (let i = 0; i < 4; i++) rr(330 + i * 6, 34 - (i + 1) * 3, 4, (i + 1) * 3, 1, INK);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(362, 24, 26, 13, 4);
+      ctx.stroke();
+      rr(364.5, 26.5, 18, 8, 2, INK);
+      rr(389.5, 28, 2, 5, 1, INK);
+
+      // App header: logo + name, avatar
+      drawPeaPod(ctx, 24, 66, 2.6);
+      txt('PixelPeas', 58, 88, 20, 800, INK);
+      rr(366, 64, 40, 40, 20, grad(366, 64, 406, 104, '#7c3aed', '#db2777'));
+      txt('PP', 386, 90, 15, 700, '#ffffff', 'center');
+
+      if (variant === 0) {
+        txt('Today', 24, 160, 38, 800, INK);
+        txt('Tuesday, 15 December', 24, 188, 16, 500, MUTED);
+
+        // Hero card
+        rr(24, 210, 382, 150, 26, grad(24, 210, 406, 360, '#a3e635', '#4eaf42'));
+        txt('DAILY HARVEST', 46, 244, 12, 800, '#1a3d12');
+        txt('3 of 5 peas picked', 46, 278, 26, 800, '#0f2a0a');
+        rr(46, 300, 220, 12, 6, 'rgba(255,255,255,0.55)');
+        rr(46, 300, 132, 12, 6, '#14290f');
+        txt('Keep going, nearly there!', 46, 336, 14, 600, '#1a3d12');
+        drawPeaPod(ctx, 300, 236, 8);
+
+        txt('Tasks', 24, 400, 22, 800, INK);
+        txt('See all', 406, 400, 15, 600, '#4eaf42', 'right');
+
+        const tasks = [
+          ['Sketch the onboarding flow', 'Design', '#7c3aed', '#ede9fe', true, '9:00'],
+          ['Export app icons', 'Build', '#0284c7', '#e0f2fe', true, '10:30'],
+          ['Write store headlines', 'Launch', '#ea580c', '#ffedd5', true, '12:00'],
+          ['Frame the screenshots', 'Launch', '#ea580c', '#ffedd5', false, '14:00'],
+          ['Submit for review', 'Ship', '#db2777', '#fce7f3', false, '16:30']
+        ];
+        tasks.forEach(([title, tag, tagInk, tagBg, done, time], i) => {
+          const y = 418 + i * 80;
+          card(24, y, 382, 68);
+          if (done) {
+            rr(40, y + 20, 28, 28, 14, '#4eaf42');
+            tick(54, y + 34, 16, '#ffffff');
+          } else {
+            ctx.strokeStyle = '#b5c7aa';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(54, y + 34, 13, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          txt(title, 84, y + 30, 16, 650, done ? '#8a9985' : INK);
+          if (done) {
+            ctx.font = `650 16px ${FONT}`;
+            const tw = ctx.measureText(title).width;
+            ctx.fillStyle = '#8a9985';
+            ctx.fillRect(84, y + 24, tw, 1.5);
+          }
+          ctx.font = `700 11px ${FONT}`;
+          const pw = ctx.measureText(tag.toUpperCase()).width + 16;
+          rr(84, y + 40, pw, 18, 9, tagBg);
+          txt(tag.toUpperCase(), 92, y + 53, 11, 700, tagInk);
+          txt(time, 390, y + 30, 14, 600, MUTED, 'right');
+        });
+
+        // Floating add button
+        ctx.save();
+        ctx.shadowColor = 'rgba(124, 58, 237, 0.35)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        rr(342, 776, 64, 64, 32, grad(342, 776, 406, 840, '#7c3aed', '#db2777'));
+        ctx.restore();
+        rr(372, 794, 4, 28, 2, '#ffffff');
+        rr(360, 806, 28, 4, 2, '#ffffff');
+      } else {
+        txt('Progress', 24, 160, 38, 800, INK);
+        txt('This week', 24, 188, 16, 500, MUTED);
+
+        rr(24, 210, 183, 120, 24, grad(24, 210, 207, 330, '#fb923c', '#f59e0b'));
+        txt('12', 44, 272, 44, 800, '#ffffff');
+        txt('day streak', 44, 304, 15, 650, '#fff7ed');
+        rr(223, 210, 183, 120, 24, grad(223, 210, 406, 330, '#7c3aed', '#db2777'));
+        txt('86%', 243, 272, 44, 800, '#ffffff');
+        txt('on track', 243, 304, 15, 650, '#fce7f3');
+
+        // Weekly bar chart
+        card(24, 350, 382, 250);
+        txt('Peas picked', 44, 384, 17, 750, INK);
+        txt('34 total', 386, 384, 14, 600, MUTED, 'right');
+        const vals = [4, 6, 3, 7, 5, 8, 1];
+        const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+        vals.forEach((v, i) => {
+          const bx = 52 + i * 49, bh = v * 18, base = 562;
+          const today = i === 5;
+          rr(bx, base - bh, 28, bh, 8, today ? grad(bx, base - bh, bx, base, '#7c3aed', '#db2777') : (v ? '#a3e635' : LINE));
+          txt(days[i], bx + 14, 586, 13, 700, today ? '#7c3aed' : MUTED, 'center');
+        });
+
+        txt('Milestones', 24, 640, 22, 800, INK);
+        const ms = [
+          ['Beta launch', 'Done 2 Dec', 1, '#4eaf42'],
+          ['Store screenshots', '7 of 10 framed', 0.7, '#7c3aed'],
+          ['1,000 downloads', '352 so far', 0.35, '#ea580c']
+        ];
+        ms.forEach(([title, sub, p, col], i) => {
+          const y = 656 + i * 66;
+          card(24, y, 382, 58);
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = LINE;
+          ctx.beginPath();
+          ctx.arc(56, y + 29, 16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = col;
+          ctx.beginPath();
+          ctx.arc(56, y + 29, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+          ctx.stroke();
+          if (p >= 1) tick(56, y + 29, 14, col);
+          txt(title, 86, y + 25, 16, 700, INK);
+          txt(sub, 86, y + 44, 13, 500, MUTED);
+          txt(`${Math.round(p * 100)}%`, 390, y + 35, 15, 750, col, 'right');
+        });
+      }
+
+      // Tab bar
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 856, W, H - 856);
+      ctx.fillStyle = LINE;
+      ctx.fillRect(0, 856, W, 1);
+      const tabs = ['Today', 'Progress', 'Garden', 'Me'];
+      tabs.forEach((t, i) => {
+        const cx = 54 + i * 107;
+        const on = i === variant;
+        const col = on ? '#3d9135' : '#9aa894';
+        if (i === 0) { rr(cx - 10, 866, 20, 18, 4, col); rr(cx - 6, 871, 12, 2, 1, '#ffffff'); rr(cx - 6, 877, 8, 2, 1, '#ffffff'); }
+        if (i === 1) { rr(cx - 10, 876, 5, 8, 1, col); rr(cx - 2.5, 870, 5, 14, 1, col); rr(cx + 5, 866, 5, 18, 1, col); }
+        if (i === 2) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, 875, 7, 10, Math.PI / 4, 0, Math.PI * 2); ctx.fill(); }
+        if (i === 3) { rr(cx - 5, 865, 10, 10, 5, col); rr(cx - 10, 877, 20, 8, 4, col); }
+        txt(t, cx, 900, 11, on ? 750 : 600, col, 'center');
+      });
+      // Home indicator
+      rr(148, H - 10, 134, 5, 2.5, '#14290f');
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { img.isSample = true; resolve(img); };
+        img.src = c.toDataURL('image/png');
+      });
+    }
+
+    function loadSampleScreens() {
+      Promise.all([buildSampleScreen(0), buildSampleScreen(1)]).then((imgs) => {
+        imgs.forEach((img, i) => {
+          if (state.slides[i] && !state.slides[i].img) state.slides[i].img = img;
+        });
+        refreshScreenshotUI();
+      });
+    }
+
+    /* =========================================================================
        GENERATE BUILT-IN 1024x1024 PIXELPEAS SAMPLE ICON
        ========================================================================= */
     function buildSampleIconImage(callback) {
@@ -1399,14 +1639,15 @@
       c.height = 1024;
       const ctx = c.getContext('2d');
 
-      const grad = ctx.createRadialGradient(320, 280, 60, 512, 512, 760);
-      grad.addColorStop(0, '#24521f');
-      grad.addColorStop(0.55, '#0b192c');
-      grad.addColorStop(1, '#070b14');
+      // Bright purple-to-orange background so the green pod stands out against the site's dark green.
+      const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+      grad.addColorStop(0, '#7c3aed');
+      grad.addColorStop(0.5, '#db2777');
+      grad.addColorStop(1, '#f59e0b');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 1024);
 
-      ctx.fillStyle = 'rgba(163, 230, 53, 0.08)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       for (let x = 0; x < 1024; x += 64) {
         for (let y = 0; y < 1024; y += 64) {
           ctx.fillRect(x + 28, y + 28, 8, 8);
@@ -1917,13 +2158,13 @@
         const dh = img.naturalHeight * scale;
         ctx.drawImage(img, frameX + (frameW - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
       } else {
-        ctx.fillStyle = '#131c2e';
+        ctx.fillStyle = '#eef4e6';
         ctx.fillRect(frameX, frameY, frameW, frameH);
         if (state.sourceImg) {
           const logoS = frameW * 0.34;
           drawStyledIcon(ctx, state.sourceImg, frameX + (frameW - logoS) / 2, frameY + frameW * 0.58, logoS);
         }
-        ctx.fillStyle = '#a3e635'; // sits on the dark empty screen, so it stays lime
+        ctx.fillStyle = '#2f6b28'; // dark green on the light empty screen
         ctx.textAlign = 'center';
         ctx.font = `700 ${Math.round(refW * 0.04)}px monospace`;
         ctx.fillText('UPLOAD SCREENSHOT ABOVE', frameX + frameW / 2, frameY + frameW * 1.3);
@@ -2311,7 +2552,8 @@
       // Load all first so slides keep the order the files were picked in.
       const imgs = (await Promise.all(files.map(loadImageFile))).filter(Boolean);
       imgs.forEach((img, idx) => {
-        if (idx === 0 && !state.slides[state.activeSlideIdx].img) {
+        const cur = state.slides[state.activeSlideIdx].img;
+        if (idx === 0 && (!cur || cur.isSample)) {
           state.slides[state.activeSlideIdx].img = img;
         } else {
           state.slides.push({
@@ -2559,10 +2801,11 @@
     selectFont(FONT_BY_ID[savedPrefs.font] ? savedPrefs.font : 'system');
     buildThemeSwatches();
     if (savedPrefs.custom) updateCustomSwatch();
-    selectTheme(savedPrefs.theme === 'custom' || THEMES[savedPrefs.theme] ? savedPrefs.theme : 'peapod');
+    selectTheme(savedPrefs.theme === 'custom' || THEMES[savedPrefs.theme] ? savedPrefs.theme : 'magenta');
     prefsReady = true;
     savePrefs();
     initSample();
+    loadSampleScreens();
   </script>
   <script src="/assets/js/agent-tools.js"></script>
   <script>
@@ -2610,7 +2853,7 @@
           hasAppIcon: !!state.sourceImg,
           slides: state.slides.map((sl, i) => ({
             index: i, headline: sl.headline, subheadline: sl.subheadline,
-            hasScreenshot: !!sl.img, ownBackground: sl.theme ? themeName(sl.theme) : null
+            hasScreenshot: !!sl.img && !sl.img.isSample, sampleScreenshot: !!(sl.img && sl.img.isSample), ownBackground: sl.theme ? themeName(sl.theme) : null
           })),
           notes: isPanorama(w, h) ? 'Panoramic: slides are paired 1+2, 3+4; each pair shares one phone showing the first slide\'s screenshot.' : undefined
         };
@@ -2849,6 +3092,7 @@
             if (!sl) throw new Error(`There is no slide ${index}. There are ${state.slides.length} slides, numbered from 0.`);
             const out = await exportSingleSlidePng(index);
             if (!sl.img) out.warning = 'This slide has no screenshot, so it shows an empty phone.';
+            else if (sl.img.isSample) out.warning = 'This slide still shows the built-in sample app screenshot, not the user\'s app.';
             return out;
           }
         },
@@ -2857,9 +3101,9 @@
           description: 'Render every slide at the export size and save them as one ZIP of PNGs to the user\'s Downloads folder. Returns the file names.',
           inputSchema: { type: 'object', properties: {} },
           execute: async () => {
-            const missing = state.slides.map((s, i) => s.img ? null : i).filter(i => i !== null);
+            const missing = state.slides.map((s, i) => (s.img && !s.img.isSample) ? null : i).filter(i => i !== null);
             const out = await exportAllScreenshotsZip();
-            if (missing.length) out.warning = `Slides ${missing.join(', ')} have no screenshot, so they show an empty phone.`;
+            if (missing.length) out.warning = `Slides ${missing.join(', ')} have no screenshot of the user\'s app (they show an empty phone or the built-in sample).`;
             return out;
           }
         }
