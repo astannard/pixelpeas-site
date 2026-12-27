@@ -430,3 +430,39 @@ a.tool-card:focus-visible {
     padding: 18px;
   }
 }
+
+/* Guide reference pages (/guide/<topic>/) */
+.page h1.guide-title--ref {
+  font-size: 3.4rem;
+}
+
+.prose .table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--pp-muted) 35%, transparent);
+}
+
+.prose th {
+  color: var(--pp-lime);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .page h1.guide-title--ref {
+    font-size: 2.4rem;
+  }
+}
