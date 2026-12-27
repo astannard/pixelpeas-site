@@ -1260,6 +1260,7 @@
     </footer>
   </div>
 
+  <script src="/assets/js/count.js"></script>
   <script>
     /* =========================================================================
        MINIMAL CLIENT-SIDE ZIP BUILDER (STORE METHOD - ZERO EXTERNAL DEPENDENCIES)
@@ -2453,6 +2454,11 @@
       savePrefs();
     }
 
+    // Tells real use apart from someone saving the built-in sample to see what they'd get.
+    function countSave(slides) {
+      window.countUse?.(slides.some(s => s.img && !s.img.isSample) ? 'save' : 'save-sample');
+    }
+
     async function exportAllScreenshotsZip() {
       await ensureFontLoaded(FONT_BY_ID[state.font] || FONTS[0]);
       const { w, h } = getSelectedPresetDims();
@@ -2490,6 +2496,7 @@
       const zipBlob = createZipBlob(files);
       const zipName = `pixelpeas-screenshots-${w}x${h}.zip`;
       triggerDownload(zipBlob, zipName);
+      countSave(state.slides);
       return { zipName, files: files.map(f => f.path) };
     }
 
@@ -2510,6 +2517,7 @@
       }
       const fileName = `${String(idx + 1).padStart(2, '0')}_screen_${w}x${h}.png`;
       triggerDownload(new Blob([await canvasToOpaquePng(out)], { type: 'image/png' }), fileName);
+      countSave([state.slides[idx]]);
       return { fileName, size: `${w}x${h}`, panoramaHalf: start >= 0 ? (idx === start ? 'left' : 'right') : undefined };
     }
 
@@ -2537,7 +2545,7 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
-          img.onload = () => resolve(img);
+          img.onload = () => { window.countUse?.('image'); resolve(img); };
           img.onerror = () => resolve(null);
           img.src = ev.target.result;
         };

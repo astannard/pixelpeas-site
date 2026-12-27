@@ -1172,6 +1172,7 @@
     </footer>
   </div>
 
+  <script src="/assets/js/count.js"></script>
   <script>
     /* =========================================================================
        MINIMAL CLIENT-SIDE ZIP BUILDER (STORE METHOD - ZERO EXTERNAL DEPENDENCIES)
@@ -1638,6 +1639,8 @@
         img.onload = () => {
           state.sourceImg = img;
           state.fileName = file.name;
+          state.isSample = false;
+          window.countUse?.('image');
           state.isVector = file.type === 'image/svg+xml';
           state.naturalW = img.naturalWidth || 1024;
           state.naturalH = img.naturalHeight || 1024;
@@ -1976,6 +1979,7 @@
       const zipBlob = createZipBlob(files);
       showExportNotice();
       triggerDownload(zipBlob, webOnly ? 'favicons.zip' : 'app-icons.zip');
+      window.countUse?.(state.isSample ? 'save-sample' : 'save');
       return files.map(f => f.path);
     }
 
@@ -2119,6 +2123,7 @@
       buildSampleIconImage((img) => {
         state.sourceImg = img;
         state.fileName = 'pixelpeas-sample.png';
+        state.isSample = true;
         state.isVector = false;
         state.naturalW = 1024;
         state.naturalH = 1024;
