@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="PixelPeas: free little tools, grown in the pod" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "App Icon & Favicon Generator", "url": "https://pixelpeas.com/tools/app-icons/", "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "description": "Turn one image into a full app icon pack: an Xcode-ready Assets.xcassets (single-size or every iPhone and iPad size), Android adaptive, round and themed launcher icons, App Store and Google Play store icons, favicons, a PWA manifest and the HTML tags to paste in. Checks resolution, pre-rounded corners and safe zones first. Runs in your browser; nothing is uploaded.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "PixelPeas", "url": "https://pixelpeas.com/"}, "author": {"@type": "Person", "@id": "https://andrewstannard.com/#person", "name": "Andrew Stannard", "url": "https://andrewstannard.com/"}, "featureList": ["Xcode-ready Assets.xcassets with Contents.json", "Modern single-size or Classic all-sizes iOS icon sets", "App Store 1024px and Google Play 512px icons", "Android adaptive, round and monochrome (themed) launcher icons", "Favicons, .ico, apple-touch-icon and PWA maskable icons", "HTML head tags and web manifest", "Checks for low resolution, pre-rounded corners and safe-zone clipping"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "App Icon & Favicon Generator", "url": "https://pixelpeas.com/tools/app-icons/", "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "description": "Turn one image into a full app icon pack: an Xcode-ready Assets.xcassets (single-size or every iPhone and iPad size), Android adaptive, round and themed launcher icons, App Store and Google Play store icons, favicons, a PWA manifest and the HTML tags to paste in. Checks resolution, pre-rounded corners and safe zones first. Runs in your browser; nothing is uploaded.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "PixelPeas", "url": "https://pixelpeas.com/"}, "author": {"@type": "Person", "@id": "https://andrewstannard.com/#person", "name": "Andrew Stannard", "url": "https://andrewstannard.com/"}, "featureList": ["Xcode-ready Assets.xcassets with Contents.json", "Apple Watch (watchOS) app icon set", "Modern single-size or Classic all-sizes iOS icon sets", "App Store 1024px and Google Play 512px icons", "Android adaptive, round and monochrome (themed) launcher icons", "Favicons, .ico, apple-touch-icon and PWA maskable icons", "HTML head tags and web manifest", "Checks for low resolution, pre-rounded corners and safe-zone clipping"]}</script>
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -668,6 +668,28 @@
     }
 
     .mask-circle { border-radius: 50%; }
+
+    /* Apple Watch preview: icons on a black watch face, masked to circles */
+    .watch-stage { display: flex; justify-content: center; }
+    .watch-face {
+      width: 150px;
+      height: 180px;
+      border-radius: 38px;
+      background: #000;
+      border: 6px solid #2a2f37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .watch-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .watch-icon--lg { width: 58px; height: 58px; }
+    .watch-icon img { width: 100%; height: 100%; display: block; }
     .mask-squircle { border-radius: 26%; }
     .mask-rounded { border-radius: 14px; }
     .mask-teardrop { border-radius: 50% 50% 10% 50%; }
@@ -938,7 +960,7 @@
   </style>
 </head>
 <body>
-  <noscript><p style="margin:1rem;padding:1rem;border:1px solid currentColor">This free tool runs in your browser and needs JavaScript. It turns one square image into a full app icon pack: an Xcode-ready Assets.xcassets, Android adaptive, round and themed launcher icons, App Store and Google Play icons, favicons, a PWA manifest and the HTML tags to paste in. Nothing is uploaded. <a href="/guide/">Read the guide</a>.</p></noscript>
+  <noscript><p style="margin:1rem;padding:1rem;border:1px solid currentColor">This free tool runs in your browser and needs JavaScript. It turns one square image into a full app icon pack: Xcode-ready Assets.xcassets for iPhone, iPad and Apple Watch, Android adaptive, round and themed launcher icons, App Store and Google Play icons, favicons, a PWA manifest and the HTML tags to paste in. Nothing is uploaded. <a href="/guide/">Read the guide</a>.</p></noscript>
   <div class="container">
     <nav class="site-bar">
       <a class="site-bar__home" href="/" aria-label="PixelPeas home">
@@ -1087,6 +1109,20 @@
           </div>
         </div>
 
+        <!-- Apple Watch Preview -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-label">Apple Watch</span>
+            <span class="badge-pill">Circle mask</span>
+          </div>
+          <div class="watch-stage">
+            <div class="watch-face">
+              <div class="watch-icon watch-icon--lg"><img id="previewWatchMain" alt="Apple Watch app icon" /></div>
+              <div class="watch-icon"><img id="previewWatchSmall" alt="Apple Watch app icon, small" /></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Android Adaptive Launcher Preview -->
         <div class="preview-card">
           <div class="preview-header">
@@ -1151,7 +1187,7 @@
           Download Complete Icon Pack (.ZIP)
         </button>
         <div style="font-size: 0.74rem; color: var(--text-muted); text-align: center; margin-top: 8px; font-family: var(--mono);">
-          ios/Assets.xcassets (drag into Xcode), android/res (copy into app/src/main/res) with adaptive, round + themed icons, Play 512px, and a web/ folder with favicons + manifest
+          ios/ and watchos/ Assets.xcassets (drag into Xcode), android/res (copy into app/src/main/res) with adaptive, round + themed icons, Play 512px, and a web/ folder with favicons + manifest
         </div>
         <button id="downloadFaviconsZipBtn" class="btn-copy" style="width: 100%; padding: 11px; margin-top: 12px;">
           Website only: Download Favicons (.ZIP)
@@ -1624,6 +1660,8 @@
       document.getElementById('previewIosMain').src = dataUrl;
       document.getElementById('previewIosSmall').src = dataUrl;
       document.getElementById('previewAndroid').src = dataUrl;
+      document.getElementById('previewWatchMain').src = dataUrl;
+      document.getElementById('previewWatchSmall').src = dataUrl;
       document.getElementById('previewFavicon').src = dataUrl;
       updateHtmlSnippetUI();
       updateSafeZoneCheck();
@@ -1872,6 +1910,26 @@
         files.push({
           path: iconSetDir + 'Contents.json',
           data: encoder.encode(JSON.stringify(contentsJson, null, 2))
+        });
+
+        // 1b. watchOS: its own AppIcon set for the Watch app target. Xcode 14+ takes one 1024px
+        // image and makes every Watch size from it. watchOS masks the icon to a circle and needs
+        // it opaque, so this is the same flattened 1024px render as the iOS icon.
+        const watchSetDir = 'watchos/Assets.xcassets/AppIcon.appiconset/';
+        files.push({
+          path: 'watchos/Assets.xcassets/Contents.json',
+          data: encoder.encode(JSON.stringify({ info: xcInfo }, null, 2))
+        });
+        files.push({
+          path: watchSetDir + 'AppIcon-Watch-1024.png',
+          data: iosPngCache.get(1024) || await renderSizedPng(1024, true)
+        });
+        files.push({
+          path: watchSetDir + 'Contents.json',
+          data: encoder.encode(JSON.stringify({
+            images: [{ filename: 'AppIcon-Watch-1024.png', idiom: 'universal', platform: 'watchos', size: '1024x1024' }],
+            info: xcInfo
+          }, null, 2))
         });
 
         // 2. Android Adaptive & Legacy Mipmaps
@@ -2325,7 +2383,7 @@
         },
         {
           name: 'icon_download_pack',
-          description: 'Build the icon pack and save it as a ZIP to the user\'s Downloads folder. Full pack (app-icons.zip): ios/Assets.xcassets for Xcode, android/res with adaptive, round and themed icons, store icons, and a web/ folder. websiteOnly (favicons.zip): favicons, PWA icons, manifest and head-tags.html. Returns the list of files in the ZIP.',
+          description: 'Build the icon pack and save it as a ZIP to the user\'s Downloads folder. Full pack (app-icons.zip): ios/Assets.xcassets and watchos/Assets.xcassets (Apple Watch) for Xcode, android/res with adaptive, round and themed icons, store icons, and a web/ folder. websiteOnly (favicons.zip): favicons, PWA icons, manifest and head-tags.html. Returns the list of files in the ZIP.',
           inputSchema: {
             type: 'object',
             properties: { websiteOnly: { type: 'boolean', description: 'true for just the website favicons. Default false.' } }
