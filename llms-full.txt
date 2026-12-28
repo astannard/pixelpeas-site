@@ -8,7 +8,7 @@ PixelPeas is made by Andrew Stannard (https://andrewstannard.com).
 
 URL: https://pixelpeas.com/tools/app-icons/
 
-Start from one square image and get every icon an app or website needs: an Xcode-ready Assets.xcassets folder (single-size or every iPhone and iPad size), Android adaptive, round and themed launcher icons, the App Store and Google Play store icons, favicons (including a multi-size .ico), PWA manifest icons, a manifest.webmanifest file and the HTML <head> tags to paste into a site.
+Start from one square image and get every icon an app or website needs: an Xcode-ready Assets.xcassets folder (single-size or every iPhone and iPad size), an Apple Watch icon set, Android adaptive, round and themed launcher icons, the App Store and Google Play store icons, favicons (including a multi-size .ico), PWA manifest icons, a manifest.webmanifest file and the HTML <head> tags to paste into a site.
 
 ### Why use it
 
