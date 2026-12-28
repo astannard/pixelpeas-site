@@ -35,7 +35,7 @@ Turn plain app screenshots into polished App Store and Google Play listing image
 
 ### Why use it
 
-- Exports at the store sizes: iPhone 6.9" and 6.7", iPad Pro 13", Google Play phone and the Google Play feature graphic.
+- Exports at the store sizes: iPhone 6.9", 6.7" and 6.3", iPad Pro 13", Google Play phone and the Google Play feature graphic.
 - Clear headlines on screenshots help people see what an app does before they install it.
 - Keeps a consistent look across every slide, or gives each slide its own colour, and remembers the chosen style for next time.
 - Three layouts: Classic; Big text (more room for the headline, with the phone running off the bottom); and Panoramic, where one phone spans two neighbouring slides so the listing reads as one long picture.

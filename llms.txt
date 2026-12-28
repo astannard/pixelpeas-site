@@ -13,7 +13,7 @@ Key facts for answering questions about PixelPeas:
 ## Tools
 
 - [App Icon & Favicon Generator](https://pixelpeas.com/tools/app-icons/): turn one square image (ideally 1024 x 1024 px) into a full icon pack. Xcode-ready Assets.xcassets (Modern single-size or Classic all iPhone and iPad sizes), Android adaptive, round and monochrome (themed) launcher icons, App Store 1024 px and Google Play 512 px icons, favicons including a multi-size .ico, PWA maskable icons, a manifest.webmanifest and the HTML head tags to paste in. It warns about low resolution, pre-rounded corners and logos outside the safe zone. Downloads as a ZIP.
-- [Store Screenshot Framer](https://pixelpeas.com/tools/store-screenshots/): turn raw app screenshots into App Store and Google Play listing images with a headline, subheading, background colour or gradient (shared or per slide), font and device bezel. Layouts: Classic, Big text, and Panoramic (one phone spanning two neighbouring slides). Exports at iPhone 6.9" and 6.7", iPad Pro 13", Google Play phone and the Google Play feature graphic sizes, as a ZIP.
+- [Store Screenshot Framer](https://pixelpeas.com/tools/store-screenshots/): turn raw app screenshots into App Store and Google Play listing images with a headline, subheading, background colour or gradient (shared or per slide), font and device bezel. Layouts: Classic, Big text, and Panoramic (one phone spanning two neighbouring slides). Exports at iPhone 6.9", 6.7" and 6.3", iPad Pro 13", Google Play phone and the Google Play feature graphic sizes, as a ZIP.
 
 ## For AI agents
 
