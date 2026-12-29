@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Andrew Stannard">
+    <title>App icon and favicon sizes for iOS, Android and the web (2026) | PixelPeas</title>
+    <meta name="description" content="Every app icon and favicon size for 2026: the iOS 1024 px icon, Android adaptive icons and their 66 dp safe zone, the Google Play icon, favicon.ico and PWA icons.">
+    <link rel="canonical" href="https://pixelpeas.com/guide/app-icon-sizes/">
+    <meta name="theme-color" content="#0d1117">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PixelPeas">
+    <meta property="og:title" content="App icon and favicon sizes for iOS, Android and the web (2026) | PixelPeas">
+    <meta property="og:description" content="Every app icon and favicon size for 2026: the iOS 1024 px icon, Android adaptive icons and their 66 dp safe zone, the Google Play icon, favicon.ico and PWA icons.">
+    <meta property="og:url" content="https://pixelpeas.com/guide/app-icon-sizes/">
+    <meta property="og:image" content="https://pixelpeas.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PixelPeas: free little tools, grown in the pod">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "App icon and favicon sizes for iOS, Android and the web (2026) | PixelPeas",
+      "description": "Every app icon and favicon size for 2026: the iOS 1024 px icon, Android adaptive icons and their 66 dp safe zone, the Google Play icon, favicon.ico and PWA icons.",
+      "url": "https://pixelpeas.com/guide/app-icon-sizes/",
+      "dateModified": "2026-12-27",
+      "author": {
+        "@type": "Person",
+        "@id": "https://andrewstannard.com/#person",
+        "name": "Andrew Stannard",
+        "url": "https://andrewstannard.com/"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "PixelPeas",
+        "url": "https://pixelpeas.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What size should an iOS app icon be?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With Xcode 14 or later you only need one 1024 x 1024 pixel PNG, and Xcode makes the other sizes. Older projects need the full set of iPhone and iPad sizes at @1x, @2x and @3x."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the Android adaptive icon safe zone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Adaptive icon layers are 108 x 108 dp. Launchers crop them to different shapes, so keep your logo inside the central 66 dp circle, which every mask keeps."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What size is the Google Play app icon?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "512 x 512 pixels, as a 32-bit PNG of up to 1024 KB."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which favicon sizes do I need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A favicon.ico with 16, 32 and 48 pixel images, a 180 x 180 apple-touch-icon.png, and 192 and 512 pixel icons in your web app manifest, ideally with maskable versions. An SVG favicon is a good extra for modern browsers."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PixelPeas",
+          "item": "https://pixelpeas.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://pixelpeas.com/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "App Icon Sizes",
+          "item": "https://pixelpeas.com/guide/app-icon-sizes/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="alternate" type="text/markdown" title="PixelPeas for LLMs" href="/llms.txt">
+    <meta name="application-name" content="PixelPeas">
+    <meta name="apple-mobile-web-app-title" content="PixelPeas">
+    <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="page">
+
+    <div class="container prose">
+        <nav class="site-bar">
+            <a class="site-bar__home" href="/" aria-label="PixelPeas home">
+                <img class="pea-icon" src="/assets/favicon.svg" alt="" width="44" height="44">
+                <span class="neon">PIXEL PEAS</span>
+            </a>
+            <a class="site-bar__back" href="/guide/">&larr; The guide</a>
+        </nav>
+
+        <header>
+            <h1 class="neon guide-title guide-title--ref">APP ICON SIZES</h1>
+            <p class="lede">Every icon size an app or website needs, for iOS, Android, Google Play and the web, and the rules that trip people up.</p>
+        </header>
+
+        <main>
+            <section class="pixel-box" id="ios">
+                <h2>iOS and iPadOS</h2>
+                <ul>
+                    <li><strong>Xcode 14 and later:</strong> one 1024 &times; 1024 PNG in the asset catalog's AppIcon set. Xcode makes every other size.</li>
+                    <li><strong>Older projects:</strong> the full set, from 20&nbsp;pt notification icons to the 83.5&nbsp;pt iPad Pro icon, at @1x, @2x and @3x.</li>
+                    <li>Use a square, opaque image. iOS applies the rounded mask itself, so pre-rounded corners show as dark edges.</li>
+                    <li>iOS 26 adds layered Liquid Glass icons made in Apple's Icon Composer. A flat asset catalog icon still works.</li>
+                </ul>
+                <h3>Apple Watch</h3>
+                <ul>
+                    <li>A watchOS app needs its own AppIcon set: one 1024 &times; 1024 opaque PNG with the watchOS platform. Xcode makes the smaller Watch sizes.</li>
+                    <li>watchOS shows the icon as a circle, so keep the important parts inside the middle.</li>
+                </ul>
+            </section>
+
+            <section class="pixel-box" id="android">
+                <h2>Android</h2>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Icon</th><th>Size</th><th>Notes</th></tr></thead>
+                    <tbody>
+                        <tr><td>Adaptive icon layers</td><td>108 &times; 108&nbsp;dp</td><td>Separate foreground and background. Keep the logo inside the central 66&nbsp;dp circle, the safe zone that every launcher mask keeps.</td></tr>
+                        <tr><td>Monochrome layer</td><td>108 &times; 108&nbsp;dp</td><td>Used for themed icons on Android 13 and later.</td></tr>
+                        <tr><td>Legacy launcher PNGs</td><td>48&nbsp;dp: 48, 72, 96, 144 and 192&nbsp;px</td><td>mdpi to xxxhdpi, plus round versions</td></tr>
+                        <tr><td>Google Play store icon</td><td>512 &times; 512&nbsp;px</td><td>32-bit PNG, up to 1024&nbsp;KB. Google applies the rounded mask.</td></tr>
+                    </tbody>
+                </table></div>
+                <p>Source: <a href="https://developer.android.com/develop/ui/views/launch/icon_design_adaptive" rel="noopener">Android adaptive icon guidelines</a>.</p>
+            </section>
+
+            <section class="pixel-box" id="web">
+                <h2>Favicons and PWA icons</h2>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>File</th><th>Size (px)</th><th>Used by</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>favicon.ico</code></td><td>16, 32 and 48 in one file</td><td>Browser tabs, bookmarks, older browsers</td></tr>
+                        <tr><td><code>favicon.svg</code></td><td>Any</td><td>Modern browsers, sharp at every size</td></tr>
+                        <tr><td><code>apple-touch-icon.png</code></td><td>180 &times; 180</td><td>"Add to Home Screen" on iPhone and iPad</td></tr>
+                        <tr><td>Manifest icons</td><td>192 &times; 192 and 512 &times; 512</td><td>Installed web apps and the Android splash screen</td></tr>
+                        <tr><td>Maskable manifest icons</td><td>192 and 512, logo inside the central 80%</td><td>Android home screens, which crop to their own shape</td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+
+            <section class="pixel-box" id="make">
+                <h2>Making them all at once</h2>
+                <p>The free <a href="/tools/app-icons/">App Icon &amp; Favicon Generator</a> turns one square image into every size above. It gives you Xcode-ready <code>Assets.xcassets</code> folders for iPhone, iPad and Apple Watch, an Android <code>res</code> folder with adaptive, round and monochrome icons, favicons, PWA icons, a manifest and the HTML tags. It warns you about blurry sources, pre-rounded corners and logos outside the safe zone. It runs in your browser, so your artwork is never uploaded.</p>
+                <p><a href="/tools/app-icons/" class="btn-pea">OPEN THE ICON GENERATOR</a></p>
+            </section>
+
+            <section class="pixel-box" id="faq">
+                <h2>Questions</h2>
+                <h3>What size should an iOS app icon be?</h3>
+                <p>With Xcode 14 or later you only need one 1024 x 1024 pixel PNG, and Xcode makes the other sizes. Older projects need the full set of iPhone and iPad sizes at @1x, @2x and @3x.</p>
+                <h3>What is the Android adaptive icon safe zone?</h3>
+                <p>Adaptive icon layers are 108 x 108 dp. Launchers crop them to different shapes, so keep your logo inside the central 66 dp circle, which every mask keeps.</p>
+                <h3>What size is the Google Play app icon?</h3>
+                <p>512 x 512 pixels, as a 32-bit PNG of up to 1024 KB.</p>
+                <h3>Which favicon sizes do I need?</h3>
+                <p>A favicon.ico with 16, 32 and 48 pixel images, a 180 x 180 apple-touch-icon.png, and 192 and 512 pixel icons in your web app manifest, ideally with maskable versions. An SVG favicon is a good extra for modern browsers.</p>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 PixelPeas.com by <a href="https://andrewstannard.com" rel="author">andrewstannard.com</a> &bull; <a href="/">Tools</a> &bull; <a href="/guide/">Guide</a></p>
+        </footer>
+    </div>
+
+  <!-- Cloudflare Web Analytics: cookieless page-view counts and referrers -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "35dc0d12a92e471f8f734dd5b78a7e1e"}'></script>
+</body>
+</html>

@@ -27,6 +27,8 @@ Agents without either can use the pages like a person: the upload controls are l
 ## Docs
 
 - [Guide](https://pixelpeas.com/guide/): what each tool does, why it is useful, step-by-step use, and FAQs.
+- [App Store and Google Play screenshot sizes](https://pixelpeas.com/guide/app-store-screenshot-sizes/): required and optional screenshot sizes for each store, and the feature graphic.
+- [App icon and favicon sizes](https://pixelpeas.com/guide/app-icon-sizes/): iOS, Android adaptive, Google Play, favicon and PWA icon sizes.
 - [Full text for LLMs](https://pixelpeas.com/llms-full.txt): the guide in plain Markdown.
 
 ## Optional
