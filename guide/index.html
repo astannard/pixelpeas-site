@@ -29,7 +29,7 @@
         {"@type": "Question", "name": "Are my images uploaded anywhere?",
          "acceptedAnswer": {"@type": "Answer", "text": "No. The tools run entirely in your browser. Your images are processed on your own device and are never sent to a server."}},
         {"@type": "Question", "name": "Do you count visitors?",
-         "acceptedAnswer": {"@type": "Answer", "text": "The site keeps a daily total of how many times each tool is opened, given an image and used to save a result. It stores no cookies and nothing about you or your images."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "The site keeps a daily total of how many times each tool is opened, given an image and used to save a result. It also uses Cloudflare Web Analytics, which counts page views and which site a visit came from. Neither uses cookies, follows you to other sites or sends anything about your images."}},
         {"@type": "Question", "name": "Can I use the files I make in commercial apps?",
          "acceptedAnswer": {"@type": "Answer", "text": "Yes. What you make is yours. The fonts in the screenshot framer are under the SIL Open Font License, which allows commercial use."}},
         {"@type": "Question", "name": "Does the icon generator work with Xcode and Android Studio?",
@@ -120,7 +120,7 @@
                 <h3>Are my images uploaded anywhere?</h3>
                 <p>No. Everything happens in your browser on your own device. Nothing is sent to a server.</p>
                 <h3>Do you count visitors?</h3>
-                <p>The site keeps a daily total of how many times each tool is opened, given an image and used to save a result. It stores no cookies and nothing about you or your images.</p>
+                <p>The site keeps a daily total of how many times each tool is opened, given an image and used to save a result. It also uses Cloudflare Web Analytics, which counts page views and which site a visit came from. Neither uses cookies, follows you to other sites or sends anything about your images.</p>
                 <h3>Can I use what I make in commercial apps?</h3>
                 <p>Yes, what you make is yours. The fonts in the screenshot framer are under the SIL Open Font License, which allows commercial use.</p>
                 <h3>Does the icon generator work with Xcode and Android Studio?</h3>
@@ -137,5 +137,7 @@
         </footer>
     </div>
 
+  <!-- Cloudflare Web Analytics: cookieless page-view counts and referrers -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "35dc0d12a92e471f8f734dd5b78a7e1e"}'></script>
 </body>
 </html>

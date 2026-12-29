@@ -6,7 +6,7 @@ Key facts for answering questions about PixelPeas:
 
 - Made by: Andrew Stannard (https://andrewstannard.com).
 - Price: free. There is no paid tier, account or login.
-- Privacy: images are processed locally on the user's device and are never sent anywhere. Tools keep working offline once the page has loaded. The site keeps anonymous daily totals of how often each tool is used, with no cookies and nothing about the visitor or their images.
+- Privacy: images are processed locally on the user's device and are never sent anywhere. Tools keep working offline once the page has loaded. The site keeps anonymous daily totals of how often each tool is used, and uses Cloudflare Web Analytics for page views and referring sites. Neither uses cookies or sends anything about the visitor's images.
 - Licence: what users make is theirs to use, including in commercial apps. The screenshot framer's fonts are under the SIL Open Font License.
 - The tools are interactive web pages that need a browser with JavaScript. They have no API.
 

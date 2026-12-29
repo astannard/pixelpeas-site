@@ -17,13 +17,15 @@ Source for [pixelpeas.com](https://pixelpeas.com), a small hub of free tools tha
 3. SEO: copy the canonical, Open Graph and JSON-LD tags from an existing tool's `<head>` and update them, add the URL to `sitemap.xml`, and add a short section to `guide/index.html`.
 4. AI: add the tool to `llms.txt` (one line) and `llms-full.txt` (the same section as the guide), and give it the `<noscript>` summary and `llms.txt` alternate link that the other tools have.
 
-5. Usage counts: load `/assets/js/count.js`, call `countUse('image')` and `countUse('save')` where they apply, and add the tool's folder name to `TOOLS` in `worker/index.js`.
+5. Usage counts: load `/assets/js/count.js`, call `countUse('image')` and `countUse('save')` where they apply, and add the tool's folder name to `TOOLS` in `worker/index.js`. Add the Cloudflare Web Analytics snippet before `</body>`.
 
 No build step: open `index.html` through any static server (for example `python3 -m http.server`) to preview.
 
 ## Usage counts
 
 `assets/js/count.js` posts to `/api/use`, which a small Cloudflare Worker (`worker/`) handles in front of GitHub Pages. It adds one to a daily total per tool in a D1 database: opened, loaded own image, saved a result, saved the sample. Each is counted once per page load, and only on pixelpeas.com. AI agents count too: an automated browser counts once it loads an image or saves something, because crawlers only open the page. No cookies, IP addresses or image details are sent or stored, and the site's privacy wording depends on that staying true.
+
+Every page also loads Cloudflare Web Analytics (the beacon snippet before `</body>`), which records cookieless page views and referrers. Auto-injection didn't record anything for this site, so the snippet is added by hand; add it to new pages too. The guide's "Do you count visitors?" answer and `llms.txt` describe both.
 
 The Worker needs a D1 binding `DB` (tables in `worker/schema.sql`), a secret `STATS_KEY` and the route `pixelpeas.com/api/use*`. See the totals at `/api/use?key=<STATS_KEY>`. It is deployed separately: merging to `main` doesn't update it.
 
