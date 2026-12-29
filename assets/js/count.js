@@ -8,13 +8,17 @@
 */
 (function () {
   const match = location.pathname.match(/^\/tools\/([a-z0-9-]+)\//);
-  const live = location.hostname === 'pixelpeas.com' && !navigator.webdriver;
+  const live = location.hostname === 'pixelpeas.com';
+  // Automated browsers are either crawlers or AI agents. Crawlers only open pages, so for these
+  // the visit counts from the moment it loads an image or saves something.
+  const automated = navigator.webdriver;
   const sent = new Set();
 
   // Counted at most once per page load, so the totals read as "visits that did this".
   window.countUse = function (event) {
     try {
       if (!live || !match || sent.has(event)) return;
+      if (automated && event !== 'open') window.countUse('open');
       sent.add(event);
       fetch('/api/use', {
         method: 'POST',
@@ -32,6 +36,8 @@
     document.removeEventListener('visibilitychange', countOpen);
     window.countUse('open');
   }
-  document.addEventListener('visibilitychange', countOpen);
-  countOpen();
+  if (!automated) {
+    document.addEventListener('visibilitychange', countOpen);
+    countOpen();
+  }
 })();

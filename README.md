@@ -23,7 +23,7 @@ No build step: open `index.html` through any static server (for example `python3
 
 ## Usage counts
 
-`assets/js/count.js` posts to `/api/use`, which a small Cloudflare Worker (`worker/`) handles in front of GitHub Pages. It adds one to a daily total per tool in a D1 database: opened, loaded own image, saved a result, saved the sample. Each is counted once per page load, and only on pixelpeas.com. No cookies, IP addresses or image details are sent or stored, and the site's privacy wording depends on that staying true.
+`assets/js/count.js` posts to `/api/use`, which a small Cloudflare Worker (`worker/`) handles in front of GitHub Pages. It adds one to a daily total per tool in a D1 database: opened, loaded own image, saved a result, saved the sample. Each is counted once per page load, and only on pixelpeas.com. AI agents count too: an automated browser counts once it loads an image or saves something, because crawlers only open the page. No cookies, IP addresses or image details are sent or stored, and the site's privacy wording depends on that staying true.
 
 The Worker needs a D1 binding `DB` (tables in `worker/schema.sql`), a secret `STATS_KEY` and the route `pixelpeas.com/api/use*`. See the totals at `/api/use?key=<STATS_KEY>`. It is deployed separately: merging to `main` doesn't update it.
 
