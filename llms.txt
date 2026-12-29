@@ -28,6 +28,7 @@ Agents without either can use the pages like a person: the upload controls are l
 
 - [Guide](https://pixelpeas.com/guide/): what each tool does, why it is useful, step-by-step use, and FAQs.
 - [Full text for LLMs](https://pixelpeas.com/llms-full.txt): the guide in plain Markdown.
+- [430 visitors in a week, and PixelPeas now speaks WebMCP](https://pixelpeas.com/articles/430-visitors-in-a-week/): article on what changed in the tools, what WebMCP is and how PixelPeas uses it.
 
 ## Optional
 

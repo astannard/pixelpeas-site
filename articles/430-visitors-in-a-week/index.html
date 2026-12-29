@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Andrew Stannard">
+    <title>430 visitors in a week, and PixelPeas now speaks WebMCP | PixelPeas</title>
+    <meta name="description" content="PixelPeas had 430 visitors in its first full week. Here's what changed in the app icon and store screenshot tools, what WebMCP is, and how it lets AI agents use the tools for you.">
+    <link rel="canonical" href="https://pixelpeas.com/articles/430-visitors-in-a-week/">
+    <meta name="theme-color" content="#0d1117">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PixelPeas">
+    <meta property="og:title" content="430 visitors in a week, and PixelPeas now speaks WebMCP">
+    <meta property="og:description" content="What's new in the free app icon and store screenshot tools, and how WebMCP lets AI agents use them for you.">
+    <meta property="og:url" content="https://pixelpeas.com/articles/430-visitors-in-a-week/">
+    <meta property="og:image" content="https://pixelpeas.com/articles/430-visitors-in-a-week/feature-graphic.jpg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="500">
+    <meta property="og:image:alt" content="PixelPeas: free app icons and store screenshots, made in your browser">
+    <meta property="article:published_time" content="2026-12-16">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "430 visitors in a week, and PixelPeas now speaks WebMCP",
+      "description": "What's new in the free PixelPeas app icon and store screenshot tools, what WebMCP is, and how it lets AI agents use the tools.",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "image": "https://pixelpeas.com/articles/430-visitors-in-a-week/feature-graphic.jpg",
+      "mainEntityOfPage": "https://pixelpeas.com/articles/430-visitors-in-a-week/",
+      "author": {"@type": "Person", "@id": "https://andrewstannard.com/#person", "name": "Andrew Stannard", "url": "https://andrewstannard.com/"},
+      "publisher": {"@type": "Organization", "name": "PixelPeas", "url": "https://pixelpeas.com/", "logo": {"@type": "ImageObject", "url": "https://pixelpeas.com/icon-512.png"}}
+    }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="alternate" type="text/markdown" title="PixelPeas for LLMs" href="/llms.txt">
+    <meta name="application-name" content="PixelPeas">
+    <meta name="apple-mobile-web-app-title" content="PixelPeas">
+    <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="page">
+
+    <div class="container prose article">
+        <nav class="site-bar">
+            <a class="site-bar__home" href="/" aria-label="PixelPeas home">
+                <img class="pea-icon" src="/assets/favicon.svg" alt="" width="44" height="44">
+                <span class="neon">PIXEL PEAS</span>
+            </a>
+            <a class="site-bar__back" href="/articles/">&larr; Articles</a>
+        </nav>
+
+        <header>
+            <p class="article-meta"><time datetime="2026-12-16">16 December 2026</time> &bull; by <a href="https://andrewstannard.com" rel="author">Andrew Stannard</a></p>
+            <h1 class="article-title">430 visitors in a week, and PixelPeas now speaks WebMCP</h1>
+            <p class="lede">PixelPeas went live as a tools hub on 8 December. In the last seven days 430 people dropped by to make app icons and store screenshots. Thank you. Here's what changed while you were here, and why the tools can now be used by AI agents as well as people.</p>
+        </header>
+
+        <main>
+            <section class="pixel-box">
+                <h2>Made with PixelPeas</h2>
+                <p>Every App Store screen below was made with the <a href="/tools/store-screenshots/">Store Screenshot Framer</a>, using screenshots of PixelPeas itself. No designer, no template subscription, and nothing uploaded. They're full 1320 &times; 2868 px iPhone 6.9" exports, shrunk for this page.</p>
+                <div class="screen-row">
+                    <img src="screen-1-home.jpg" width="660" height="1434" loading="lazy" alt="App Store screen: 'Free little tools for app makers' above a phone showing the PixelPeas home page">
+                    <img src="screen-2-icons.jpg" width="660" height="1434" loading="lazy" alt="App Store screen: 'One image. Every icon.' above a phone showing the App Icon generator with a pea pod icon loaded">
+                    <img src="screen-3-validator.jpg" width="660" height="1434" loading="lazy" alt="App Store screen: 'Catch problems before review' above a phone showing the icon validator checks all passing">
+                    <img src="screen-4-framer.jpg" width="660" height="1434" loading="lazy" alt="App Store screen: 'Store screenshots in minutes' above a phone showing the Screenshot Framer's live preview">
+                </div>
+                <p>The Google Play feature graphic came from the same tool, at 1024 &times; 500 px:</p>
+                <img class="wide-shot" src="feature-graphic.jpg" width="1024" height="500" loading="lazy" alt="Google Play feature graphic: 'PixelPeas, free app icons and store screenshots, made in your browser' beside the pea pod app icon">
+                <p>The twist: I didn't click any of it. An AI agent drove the framer through the actions the page offers, which is what the WebMCP part of this post is about.</p>
+            </section>
+
+            <section class="pixel-box">
+                <h2>What's new in the tools</h2>
+                <h3>App Icon &amp; Favicon Generator</h3>
+                <ul>
+                    <li><strong>Xcode-ready <code>Assets.xcassets</code>.</strong> Drag the folder straight into Xcode. Pick Modern (one 1024 px icon, for Xcode 14 and later) or Classic (every iPhone and iPad size).</li>
+                    <li><strong>Android round and themed icons.</strong> Alongside the adaptive icon you now get the round launcher icon and a monochrome layer for Android's themed icons.</li>
+                    <li><strong>A validator that catches store problems early.</strong> It warns about blurry artwork under 512 px, corners you've already rounded (the stores do that for you) and logos that would get cropped outside Android's safe zone.</li>
+                    <li><strong>An upload button you can't miss.</strong> It's big, lime green and gives a little shake until you load your own image. It keeps still if your device asks for reduced motion.</li>
+                </ul>
+                <h3>Store Screenshot Framer</h3>
+                <ul>
+                    <li><strong>Themes and your own colours.</strong> Trend palettes from Aurora Mesh to OLED Black, or your own colour or gradient, with separate headline and subheading colours.</li>
+                    <li><strong>A font picker with twenty choices.</strong> The fonts are under the SIL Open Font License, so commercial use is fine, and they load from PixelPeas rather than Google, so nothing about you goes anywhere else.</li>
+                    <li><strong>Per-slide backgrounds.</strong> Give one slide its own colour, or press "Vary colours across slides" for a set that changes colour as people swipe.</li>
+                    <li><strong>Three layouts.</strong> Classic, Big text (bigger headline, phone running off the bottom), and Panoramic, where one phone spans two neighbouring slides so your listing reads as one long picture.</li>
+                    <li><strong>Your app icon on the feature graphic</strong>, with rounded corners and a soft shadow.</li>
+                    <li><strong>It remembers your style.</strong> Your choices are kept in your browser for next time, with a Reset button. No account, no cookie banner.</li>
+                </ul>
+                <h3>Around the site</h3>
+                <ul>
+                    <li>A <a href="/guide/">guide</a> that explains each tool, and PixelPeas can now be installed to your home screen with its own pea pod icon.</li>
+                    <li><a href="/llms.txt"><code>llms.txt</code></a> and <a href="/llms-full.txt"><code>llms-full.txt</code></a>, plain-text summaries that AI assistants can read when someone asks them about PixelPeas.</li>
+                </ul>
+            </section>
+
+            <section class="pixel-box">
+                <h2>So what is WebMCP?</h2>
+                <p>To understand WebMCP it helps to start with <strong>MCP</strong>, the Model Context Protocol. MCP is an open standard for plugging tools into AI assistants. A developer writes an MCP server that says "here are my tools, here's what each one needs", and any assistant that speaks MCP can call them. It works well, but someone has to build, host and secure that server, usually separately from their website.</p>
+                <p><strong>WebMCP</strong> brings the same idea into the web page itself. It's a proposed browser standard, worked on in the W3C's Web Machine Learning Community Group and being tried out in Chrome. A page registers its own tools with the browser through <code>document.modelContext</code>. Each tool has a name, a plain-English description, a JSON Schema for its inputs, and a JavaScript function that does the work. An AI agent running in the browser can then ask the page what it can do and call those functions directly.</p>
+                <p>Without it, an agent using a website has to behave like a very patient person: take a screenshot, guess which button matters, click, wait, take another screenshot, try again. It's slow, it uses a lot of tokens and it breaks whenever the layout changes. With WebMCP the page simply says "I have a tool called <code>screenshots_set_style</code>, and here are the fonts you're allowed to pick". The agent makes one call and gets a clear answer back.</p>
+                <p>There are two flavours:</p>
+                <ul>
+                    <li><strong>The imperative API.</strong> JavaScript calls <code>document.modelContext.registerTool({ name, description, inputSchema, execute })</code>. This is what PixelPeas uses.</li>
+                    <li><strong>The declarative API.</strong> Extra attributes on an ordinary HTML <code>&lt;form&gt;</code> turn it into a tool without writing any script.</li>
+                </ul>
+                <p>A few things make it a good fit for the web. The tools run inside the page the user already has open, with their session and their permissions, so there's no separate server. Tools can be marked with hints such as read-only, so an agent knows which calls are safe to make freely. And the user stays in the loop, watching the page change as the agent works. It's still early. The API is in a Chrome origin trial and some details are still moving (it lived on <code>navigator.modelContext</code> until recently), so PixelPeas checks for both.</p>
+            </section>
+
+            <section class="pixel-box">
+                <h2>How PixelPeas uses it</h2>
+                <p>Each tool page registers a set of named actions. The icon generator has six, from <code>icon_load_image</code> to <code>icon_download_pack</code>. The screenshot framer has ten, covering status, style, slides, preview and download. A typical run of the framer looks like this:</p>
+<pre class="code-block"><code>screenshots_get_status        // every valid size, layout, theme and font
+screenshots_set_style         { size: "1320x2868", font: "jersey",
+                                background: "aurora", varyBackgrounds: true }
+screenshots_set_slides        { slides: [{ headline: "One image. Every icon.",
+                                subheadline: "iOS, Android, favicons and PWA in one ZIP",
+                                screenshot: "http://localhost:8000/icons.png" }, ...] }
+screenshots_preview           { index: 1 }   // a small JPEG to check the text fits
+screenshots_download          // every slide as a ZIP</code></pre>
+                <p>That's exactly how the screens at the top of this post were made. Each action returns JSON the agent can read, or a line starting "Error:" that says what to fix, like "There is no slide 4. There are 4 slides, numbered from 0."</p>
+                <h3>Your images still stay on your device</h3>
+                <p>PixelPeas has always promised that your images never leave your device, and the agent actions keep that promise. There's no PixelPeas API or server for an agent to send files to. The agent hands the page a link and the page reads the image in your browser. That link can point to:</p>
+                <ul>
+                    <li>an image online (<code>https://</code>),</li>
+                    <li>a file on your own computer, served by a local server on <code>http://localhost</code>, which is handy for coding agents working in your project folder,</li>
+                    <li>or the image data itself, as a <code>data:</code> URL, as a last resort.</li>
+                </ul>
+                <h3>Works without WebMCP too</h3>
+                <p>Most browsers don't have WebMCP yet, so the same actions are also on the page as <code>PixelPeasAgent.list()</code> and <code>PixelPeasAgent.call(name, args)</code>. Any agent that can run JavaScript in a page, such as a browser extension or a headless Chrome script, can use them today. The <a href="/llms-full.txt">agent guide in <code>llms-full.txt</code></a> walks through both tools step by step.</p>
+                <h3>What that looks like for you</h3>
+                <p>You can say something like "make App Store screenshots from the PNGs in ./screenshots, Pea Pod background, Jersey font, punchy headlines" to an assistant that can use your browser. It opens PixelPeas, writes the copy, checks the previews and puts a ZIP in your Downloads folder. You can watch every step on the page, and change anything by hand afterwards.</p>
+            </section>
+
+            <section class="pixel-box">
+                <h2>What's next</h2>
+                <p>Next up: more polish on the two tools, screenshot sets in several languages, and icons for iOS's newer dark and tinted styles. If there's a tool you wish existed for shipping an app, I'd love to hear about it on <a href="https://andrewstannard.com">andrewstannard.com</a>.</p>
+                <p>Thanks again to everyone who visited this week. Here's to the next 430.</p>
+                <p><a class="btn-pea" href="/">Try the tools &rarr;</a></p>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 PixelPeas.com by <a href="https://andrewstannard.com" rel="author">andrewstannard.com</a> &bull; <a href="/">Tools</a> &bull; <a href="/guide/">Guide</a> &bull; <a href="/articles/">Articles</a></p>
+        </footer>
+    </div>
+
+</body>
+</html>
