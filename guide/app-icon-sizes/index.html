@@ -139,6 +139,11 @@
                     <li>Use a square, opaque image. iOS applies the rounded mask itself, so pre-rounded corners show as dark edges.</li>
                     <li>iOS 26 adds layered Liquid Glass icons made in Apple's Icon Composer. A flat asset catalog icon still works.</li>
                 </ul>
+                <h3>Apple Watch</h3>
+                <ul>
+                    <li>A watchOS app needs its own AppIcon set: one 1024 &times; 1024 opaque PNG with the watchOS platform. Xcode makes the smaller Watch sizes.</li>
+                    <li>watchOS shows the icon as a circle, so keep the important parts inside the middle.</li>
+                </ul>
             </section>
 
             <section class="pixel-box" id="android">
@@ -171,7 +176,7 @@
 
             <section class="pixel-box" id="make">
                 <h2>Making them all at once</h2>
-                <p>The free <a href="/tools/app-icons/">App Icon &amp; Favicon Generator</a> turns one square image into every size above. It gives you an Xcode-ready <code>Assets.xcassets</code> folder, an Android <code>res</code> folder with adaptive, round and monochrome icons, favicons, PWA icons, a manifest and the HTML tags. It warns you about blurry sources, pre-rounded corners and logos outside the safe zone. It runs in your browser, so your artwork is never uploaded.</p>
+                <p>The free <a href="/tools/app-icons/">App Icon &amp; Favicon Generator</a> turns one square image into every size above. It gives you Xcode-ready <code>Assets.xcassets</code> folders for iPhone, iPad and Apple Watch, an Android <code>res</code> folder with adaptive, round and monochrome icons, favicons, PWA icons, a manifest and the HTML tags. It warns you about blurry sources, pre-rounded corners and logos outside the safe zone. It runs in your browser, so your artwork is never uploaded.</p>
                 <p><a href="/tools/app-icons/" class="btn-pea">OPEN THE ICON GENERATOR</a></p>
             </section>
 
