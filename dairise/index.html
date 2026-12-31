@@ -12,7 +12,13 @@
 		if (!/index\.wasm(\?|$)/.test(url)) return plain(what, options);
 		return plain(url.replace('index.wasm', 'index.wasm.bin'), options).then(function (r) {
 			if (!r.ok) return r;
-			return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+			// Some hosts (itch.io) unpack the file on the way, so only unpack it here if it is still packed.
+			return r.arrayBuffer().then(function (data) {
+				const head = new Uint8Array(data, 0, 2);
+				const packed = head[0] === 0x1f && head[1] === 0x8b;
+				const body = packed ? new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')) : data;
+				return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+			});
 		});
 	};
 })();
